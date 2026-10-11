@@ -1,0 +1,292 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		343D569FED1B57A5C316CEDD /* SD1Geometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A50028E39D33033A9F9353 /* SD1Geometry.swift */; };
+		AE4CEEE754B72C31BDEFF183 /* SD2ReservedRegions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0E561CB867341905D21F18 /* SD2ReservedRegions.swift */; };
+		33A44308E5323EAACB2F2A74 /* SD3Arrangement.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C487E6AB58A35335B01C1D /* SD3Arrangement.swift */; };
+		8FDE937FB8678CCB2418E95A /* SD4Hinge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A041BB78709A5F466E12F7 /* SD4Hinge.swift */; };
+		8BC2E1C1ADB4567C423A802D /* SD5VerticalToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C2EE65F1202B321530CE9C0 /* SD5VerticalToolbar.swift */; };
+		529D0511229EFA0BE5EA2327 /* SG1CustomGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14E6BDB4802324984FD0CB01 /* SG1CustomGlass.swift */; };
+		24B0B801493A75D68498A2C2 /* SG2Buttons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F057541363D3556A6B582CA /* SG2Buttons.swift */; };
+		C169098BBC5DBEE867B4732D /* SG3Container.swift in Sources */ = {isa = PBXBuildFile; fileRef = 739EDD99040EB078312715A3 /* SG3Container.swift */; };
+		DDB2E4CF599333D1E5D242A0 /* SG4Bars.swift in Sources */ = {isa = PBXBuildFile; fileRef = 503C8B68BD4A2746CE734EC2 /* SG4Bars.swift */; };
+		07D384F719A976EA83A09A4D /* SG5BackgroundExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F6F3272F6841258FE684CE2 /* SG5BackgroundExtension.swift */; };
+		13DC37C7CF45371105F43CE1 /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D5BAD18CA3D1277082644B /* MenuView.swift */; };
+		1247CE23DF9E654DEBFC3C35 /* DemoChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BFD518269E3BC7B1B2897B8 /* DemoChrome.swift */; };
+		F655FEDF1D89EB11CE862B19 /* SwiftUIDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6983322E29075DB5758F8F44 /* SwiftUIDemoApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		39A50028E39D33033A9F9353 /* SD1Geometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SD1Geometry.swift; sourceTree = "<group>"; };
+		CF0E561CB867341905D21F18 /* SD2ReservedRegions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SD2ReservedRegions.swift; sourceTree = "<group>"; };
+		C9C487E6AB58A35335B01C1D /* SD3Arrangement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SD3Arrangement.swift; sourceTree = "<group>"; };
+		51A041BB78709A5F466E12F7 /* SD4Hinge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SD4Hinge.swift; sourceTree = "<group>"; };
+		9C2EE65F1202B321530CE9C0 /* SD5VerticalToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SD5VerticalToolbar.swift; sourceTree = "<group>"; };
+		14E6BDB4802324984FD0CB01 /* SG1CustomGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SG1CustomGlass.swift; sourceTree = "<group>"; };
+		7F057541363D3556A6B582CA /* SG2Buttons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SG2Buttons.swift; sourceTree = "<group>"; };
+		739EDD99040EB078312715A3 /* SG3Container.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SG3Container.swift; sourceTree = "<group>"; };
+		503C8B68BD4A2746CE734EC2 /* SG4Bars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SG4Bars.swift; sourceTree = "<group>"; };
+		6F6F3272F6841258FE684CE2 /* SG5BackgroundExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SG5BackgroundExtension.swift; sourceTree = "<group>"; };
+		27D5BAD18CA3D1277082644B /* MenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuView.swift; sourceTree = "<group>"; };
+		5BFD518269E3BC7B1B2897B8 /* DemoChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoChrome.swift; sourceTree = "<group>"; };
+		6983322E29075DB5758F8F44 /* SwiftUIDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUIDemoApp.swift; sourceTree = "<group>"; };
+		DD231CF403AB19E331068B04 /* SwiftUIDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftUIDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		DAB15BCA037D952C346819D0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1D22C6F3237B7E5A04C28D12 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DD231CF403AB19E331068B04 /* SwiftUIDemo.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		60EEC1DEE7B3E722E0DABB64 /* SwiftUIDemo */ = {
+			isa = PBXGroup;
+			children = (
+				842E7CD25AABE743A05A9A38 /* Duo */,
+				FB5D4495B124DB24E6BE59EB /* Glass */,
+				96909E94DA5F835164DEB79B /* Support */,
+				27D5BAD18CA3D1277082644B /* MenuView.swift */,
+				6983322E29075DB5758F8F44 /* SwiftUIDemoApp.swift */,
+			);
+			path = SwiftUIDemo;
+			sourceTree = "<group>";
+		};
+		842E7CD25AABE743A05A9A38 /* Duo */ = {
+			isa = PBXGroup;
+			children = (
+				39A50028E39D33033A9F9353 /* SD1Geometry.swift */,
+				CF0E561CB867341905D21F18 /* SD2ReservedRegions.swift */,
+				C9C487E6AB58A35335B01C1D /* SD3Arrangement.swift */,
+				51A041BB78709A5F466E12F7 /* SD4Hinge.swift */,
+				9C2EE65F1202B321530CE9C0 /* SD5VerticalToolbar.swift */,
+			);
+			path = Duo;
+			sourceTree = "<group>";
+		};
+		FB5D4495B124DB24E6BE59EB /* Glass */ = {
+			isa = PBXGroup;
+			children = (
+				14E6BDB4802324984FD0CB01 /* SG1CustomGlass.swift */,
+				7F057541363D3556A6B582CA /* SG2Buttons.swift */,
+				739EDD99040EB078312715A3 /* SG3Container.swift */,
+				503C8B68BD4A2746CE734EC2 /* SG4Bars.swift */,
+				6F6F3272F6841258FE684CE2 /* SG5BackgroundExtension.swift */,
+			);
+			path = Glass;
+			sourceTree = "<group>";
+		};
+		96909E94DA5F835164DEB79B /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				5BFD518269E3BC7B1B2897B8 /* DemoChrome.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		CFE5FD856E8BC0C515092085 = {
+			isa = PBXGroup;
+			children = (
+				60EEC1DEE7B3E722E0DABB64 /* SwiftUIDemo */,
+				1D22C6F3237B7E5A04C28D12 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E236E86F826FFB14E9B895C8 /* SwiftUIDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7ECCD08E8F7C6451F1E82635 /* Build configuration list for PBXNativeTarget "SwiftUIDemo" */;
+			buildPhases = (
+				053EE47EAC03A13566D47F9C /* Sources */,
+				DAB15BCA037D952C346819D0 /* Frameworks */,
+				12CFDEBD026EFB3B7E6B1157 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SwiftUIDemo;
+			productName = SwiftUIDemo;
+			productReference = DD231CF403AB19E331068B04 /* SwiftUIDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0325604BAC2627ECF7A29066 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					E236E86F826FFB14E9B895C8 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = A6ABBAF249C0F048DCBB52AD /* Build configuration list for PBXProject "SwiftUIDemo" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CFE5FD856E8BC0C515092085;
+			productRefGroup = 1D22C6F3237B7E5A04C28D12 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E236E86F826FFB14E9B895C8 /* SwiftUIDemo */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		12CFDEBD026EFB3B7E6B1157 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		053EE47EAC03A13566D47F9C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				343D569FED1B57A5C316CEDD /* SD1Geometry.swift in Sources */,
+				AE4CEEE754B72C31BDEFF183 /* SD2ReservedRegions.swift in Sources */,
+				33A44308E5323EAACB2F2A74 /* SD3Arrangement.swift in Sources */,
+				8FDE937FB8678CCB2418E95A /* SD4Hinge.swift in Sources */,
+				8BC2E1C1ADB4567C423A802D /* SD5VerticalToolbar.swift in Sources */,
+				529D0511229EFA0BE5EA2327 /* SG1CustomGlass.swift in Sources */,
+				24B0B801493A75D68498A2C2 /* SG2Buttons.swift in Sources */,
+				C169098BBC5DBEE867B4732D /* SG3Container.swift in Sources */,
+				DDB2E4CF599333D1E5D242A0 /* SG4Bars.swift in Sources */,
+				07D384F719A976EA83A09A4D /* SG5BackgroundExtension.swift in Sources */,
+				13DC37C7CF45371105F43CE1 /* MenuView.swift in Sources */,
+				1247CE23DF9E654DEBFC3C35 /* DemoChrome.swift in Sources */,
+				F655FEDF1D89EB11CE862B19 /* SwiftUIDemoApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		690DE76D07C206F55E12395D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C2612D636CDEA22D5A1B9FE9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		1A20C37519B358E88AE15481 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.kaelinda.ioser.SwiftUIDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			};
+			name = Debug;
+		};
+		22B402170119DB7C4BC4F745 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.kaelinda.ioser.SwiftUIDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A6ABBAF249C0F048DCBB52AD /* Build configuration list for PBXProject "SwiftUIDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				690DE76D07C206F55E12395D /* Debug */,
+				C2612D636CDEA22D5A1B9FE9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7ECCD08E8F7C6451F1E82635 /* Build configuration list for PBXNativeTarget "SwiftUIDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A20C37519B358E88AE15481 /* Debug */,
+				22B402170119DB7C4BC4F745 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0325604BAC2627ECF7A29066 /* Project object */;
+}

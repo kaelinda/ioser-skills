@@ -11,6 +11,10 @@ The two skills here are the UIKit counterparts of `swiftui-liquid-glass` and `sw
 
 APIs are taken from Apple’s documentation. Anything that was not on the pages we could retrieve is marked unverified inside the skill. iOS 27.1 symbols were still marked beta on those pages (retrieved 11 October 2026).
 
+## Demos
+
+[Demos/UIKitDemo](Demos/UIKitDemo) and [Demos/SwiftUIDemo](Demos/SwiftUIDemo) are small apps that walk the skill rules. Deployment target is iOS 18. iOS 26 symbols use `#available`. iOS 27.1 symbols sit behind `#if compiler(>=6.4)` with a TODO: that cutoff is not confirmed. Open the `.xcodeproj`, or regenerate it from `project.yml` with XcodeGen. See [Demos/README.md](Demos/README.md).
+
 ## Install
 
 Install the pack, or one skill, with the [skills CLI](https://github.com/vercel-labs/skills):

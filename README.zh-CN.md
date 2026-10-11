@@ -11,6 +11,10 @@
 
 API 以 Apple 官方文档为准。检索时文档里没有的符号，技能里会标成未核实。截至 2026-10-11，iOS 27.1 的相关符号在文档中仍标为 beta。
 
+## 演示
+
+[Demos/UIKitDemo](Demos/UIKitDemo) 和 [Demos/SwiftUIDemo](Demos/SwiftUIDemo) 是对照技能规则的小 App。部署目标是 iOS 18。iOS 26 的符号用 `#available`。iOS 27.1 的符号包在 `#if compiler(>=6.4)` 里，并注明该阈值未经确认。用 Xcode 打开 `.xcodeproj`，或用 XcodeGen 根据 `project.yml` 重新生成。说明见 [Demos/README.md](Demos/README.md)。
+
 ## 安装
 
 用 [skills CLI](https://github.com/vercel-labs/skills) 安装整包或单个技能：
