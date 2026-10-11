@@ -1,0 +1,76 @@
+# ioser-skills
+
+Agent skills for UIKit on current iOS SDKs. Each skill is a `SKILL.md` plus a `reference.md`, in the [Agent Skills](https://agentskills.io) layout.
+
+The two skills here are the UIKit counterparts of `swiftui-liquid-glass` and `swiftui-iphone-duo` in [fwc-swiftui-skills](https://github.com/FloWritesCode/fwc-swiftui-skills). They are original write-ups. They are not a port of that repository’s text.
+
+| Skill | Use when |
+| --- | --- |
+| [uikit-liquid-glass](skills/uikit-liquid-glass/) | Liquid Glass on iOS 26+: `UIGlassEffect`, glass button configurations, bars, scroll-edge effects, accessibility fallbacks |
+| [uikit-iphone-duo](skills/uikit-iphone-duo/) | Foldable iPhone layout on the iOS 27.1 SDK: size class, scene geometry, reserved regions, arrangements, vertical bars, `UIHingeInteraction` |
+
+APIs are taken from Apple’s documentation. Anything that was not on the pages we could retrieve is marked unverified inside the skill. iOS 27.1 symbols were still marked beta on those pages (retrieved 11 October 2026).
+
+## Install
+
+Install the pack, or one skill, with the [skills CLI](https://github.com/vercel-labs/skills):
+
+```bash
+npx skills add kaelinda/ioser-skills
+
+npx skills add kaelinda/ioser-skills --skill uikit-liquid-glass
+npx skills add kaelinda/ioser-skills --skill uikit-iphone-duo
+```
+
+The CLI copies skills into the directories used by Cursor, Claude Code, Codex, and other supported agents.
+
+### Manual copy
+
+```bash
+git clone https://github.com/kaelinda/ioser-skills.git
+```
+
+Copy the skill folder you need:
+
+| Agent | Destination |
+| --- | --- |
+| Claude Code | `~/.claude/skills/` |
+| Codex | `~/.codex/skills/` |
+| Cursor | `~/.cursor/skills/` |
+| Other agents that read the shared layout | `~/.agents/skills/` |
+
+```bash
+cp -R ioser-skills/skills/uikit-liquid-glass ~/.claude/skills/
+cp -R ioser-skills/skills/uikit-iphone-duo ~/.codex/skills/
+cp -R ioser-skills/skills/uikit-liquid-glass ~/.cursor/skills/
+```
+
+The same folders are also checked in under `.agents/skills/` so a harness that discovers skills from that path can read them in place.
+
+Liquid Glass symbols need an SDK that includes iOS 26. Duo symbols need an SDK that includes iOS 27.1. This repository does not ship a sample app.
+
+## Layout
+
+```
+ioser-skills/
+├── README.md
+├── README.zh-CN.md
+├── LICENSE
+├── ATTRIBUTION.md
+├── CONTRIBUTING.md
+├── skills/
+│   ├── README.md
+│   └── <skill-name>/
+│       ├── SKILL.md
+│       └── reference.md
+└── .agents/skills/
+    └── <skill-name>/    # same SKILL.md and reference.md
+```
+
+`SKILL.md` starts with YAML frontmatter (`name`, `description`). The description says what the skill does and when to apply it. Long API notes stay in `reference.md`.
+
+## License
+
+MIT. Copyright (c) 2026 Kaelinda. See [LICENSE](LICENSE).
+
+Sources and what was not copied are listed in [ATTRIBUTION.md](ATTRIBUTION.md).
