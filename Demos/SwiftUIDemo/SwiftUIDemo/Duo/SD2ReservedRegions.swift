@@ -36,11 +36,11 @@ private struct ReservedRegionProbe: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     Text("Division \(divisions.count)")
-                    ForEach(divisions, id: \.id) { region in
+                    ForEach(Array(divisions.enumerated()), id: \.offset) { _, region in
                         Text(line(region))
                     }
                     Text("Occlusion \(occlusions.count)")
-                    ForEach(occlusions, id: \.id) { region in
+                    ForEach(Array(occlusions.enumerated()), id: \.offset) { _, region in
                         Text(line(region))
                     }
                     if divisions.isEmpty && occlusions.isEmpty {

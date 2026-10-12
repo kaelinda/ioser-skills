@@ -70,6 +70,7 @@ final class VerticalBarScreenController: StackPageController {
         horizontal.axisBehavior = .horizontalOnly
         vertical.axisBehavior = .verticalPreferred
         navigationItem.rightBarButtonItems = [automatic, horizontal, vertical]
+        // UIVerticalBarCompressionBehavior.prefersBarItems is a documented case (iOS 27.1 beta).
         navigationItem.verticalBarCompressionBehavior = .prefersBarItems
 
         registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {

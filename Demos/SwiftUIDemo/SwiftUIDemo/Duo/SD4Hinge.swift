@@ -25,6 +25,8 @@ struct SD4Hinge: View {
 #if IOS27_1_SDK
 @available(iOS 27.1, *)
 private struct SwiftUIHingeReadout: View {
+    // DeviceHinge.angle is SwiftUI.Angle. DeviceHingeContext.hinge is DeviceHinge?.
+    // UIKit UIHinge.angle is a CGFloat in radians.
     @State private var hinge: DeviceHinge?
 
     var body: some View {

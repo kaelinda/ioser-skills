@@ -1,22 +1,23 @@
-// Opt in to iOS 27.1 SDK symbols for the demo apps.
+// Target-level configuration file for the Debug-27.1 configuration only.
 //
-// Xcode 27 and Xcode 27.1 both ship Swift 6.4, so `#if compiler(>=6.4)` is
-// true on both toolchains and cannot protect iOS 27.1 APIs. Those symbols
-// fail to compile against the iOS 27.0 SDK. Gate them with `#if IOS27_1_SDK`
-// and define that condition here.
+// Xcode 27 and Xcode 27.1 both ship Swift 6.4, so `#if compiler(>=6.4)`
+// cannot select the iOS 27.1 SDK. Gate those symbols with `#if IOS27_1_SDK`.
 //
-// Use this file only with Xcode 27.1 or later.
+// Attachment level: the app target, configuration Debug-27.1.
+// A target xcconfig is applied above the project build settings, so a
+// project-level DEBUG does not replace this file. $(inherited) keeps DEBUG
+// from Demos/Config/Debug.xcconfig (the project-level file).
 //
-// Xcode, for a dedicated configuration:
-//   1. Select the project, then Info > Configurations.
-//   2. Set this file as that configuration's Configuration File.
-//   3. Leave SWIFT_ACTIVE_COMPILATION_CONDITIONS unset on the target.
-//      A target-level value overrides this xcconfig.
-//   4. $(inherited) keeps conditions such as DEBUG from the level above.
+// The target build setting for SWIFT_ACTIVE_COMPILATION_CONDITIONS must
+// stay $(inherited) or unset. A literal value on the target overrides this
+// file and drops IOS27_1_SDK.
 //
-// Command line (this file overrides the project setting):
-//   xcodebuild -project Demos/UIKitDemo/UIKitDemo.xcodeproj -scheme UIKitDemo \
-//     -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-//     -xcconfig Demos/Config/IOS27_1.xcconfig CODE_SIGNING_ALLOWED=NO build
+// Do not assign this file to the Debug configuration, and do not build
+// Debug-27.1 with Xcode 27.0.
+//
+//   xcodebuild -project Demos/UIKitDemo/UIKitDemo.xcodeproj -scheme UIKitDemo-27.1 \
+//     -configuration Debug-27.1 -sdk iphonesimulator \
+//     -destination 'generic/platform=iOS Simulator' \
+//     CODE_SIGNING_ALLOWED=NO build
 //
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) IOS27_1_SDK

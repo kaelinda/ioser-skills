@@ -59,6 +59,8 @@
 		B043423F72B9D9CB0F6AA3AF /* RequiresXcode271Controller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequiresXcode271Controller.swift; sourceTree = "<group>"; };
 		1958C35353A101A995C982BD /* StackPageController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StackPageController.swift; sourceTree = "<group>"; };
 		13CC510FFE56350A33E09FA4 /* UIKitDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UIKitDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A11DE7000000000000000001 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = ../Config/Debug.xcconfig; sourceTree = "<group>"; };
+		A11DE7000000000000000002 /* IOS27_1.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = IOS27_1.xcconfig; path = ../Config/IOS27_1.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -138,6 +140,8 @@
 		70866BE0DBBD0D3CFD107426 = {
 			isa = PBXGroup;
 			children = (
+				A11DE7000000000000000001 /* Debug.xcconfig */,
+				A11DE7000000000000000002 /* IOS27_1.xcconfig */,
 				ED9CCE1474479F81A6ED3F26 /* UIKitDemo */,
 				2D383AE57551F79A2F15EE54 /* Products */,
 			);
@@ -242,6 +246,7 @@
 /* Begin XCBuildConfiguration section */
 		3752053F8CBA2DE2B7714365 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A11DE7000000000000000001 /* Debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -250,12 +255,30 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		A11DE7000000000000000003 /* Debug-27.1 */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A11DE7000000000000000001 /* Debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = "Debug-27.1";
 		};
 		C4499C25D951D3FEF9833BEA /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -307,6 +330,25 @@
 			};
 			name = Release;
 		};
+		A11DE7000000000000000004 /* Debug-27.1 */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A11DE7000000000000000002 /* IOS27_1.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.kaelinda.ioser.UIKitDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = "Debug-27.1";
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -314,6 +356,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				3752053F8CBA2DE2B7714365 /* Debug */,
+				A11DE7000000000000000003 /* Debug-27.1 */,
 				C4499C25D951D3FEF9833BEA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -323,6 +366,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5A06B384BC88BD733D3740BB /* Debug */,
+				A11DE7000000000000000004 /* Debug-27.1 */,
 				6796597C7A045040C5AB047A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;

@@ -21,6 +21,39 @@ def check(condition, message):
         failures.append(message)
 
 
+def true_branches(contents, flag):
+    """Return the true branch of each `#if flag` (text before `#else` or `#endif`)."""
+    lines = contents.splitlines()
+    branches = []
+    index = 0
+    opener = re.compile(rf"^\s*#if\s+{re.escape(flag)}\b")
+    while index < len(lines):
+        if not opener.match(lines[index]):
+            index += 1
+            continue
+        index += 1
+        depth = 1
+        taking = True
+        collected = []
+        while index < len(lines) and depth > 0:
+            line = lines[index]
+            if re.match(r"^\s*#if\b", line):
+                depth += 1
+                if taking:
+                    collected.append(line)
+            elif re.match(r"^\s*#endif\b", line):
+                depth -= 1
+                if depth > 0 and taking:
+                    collected.append(line)
+            elif depth == 1 and re.match(r"^\s*#else\b", line):
+                taking = False
+            elif taking:
+                collected.append(line)
+            index += 1
+        branches.append("\n".join(collected))
+    return branches
+
+
 for skill in ("uikit-liquid-glass", "uikit-iphone-duo"):
     for filename in ("SKILL.md", "reference.md"):
         path = f"skills/{skill}/{filename}"
@@ -46,6 +79,12 @@ for path in sources:
             if stack:
                 stack.pop()
     check(not stack, f"{label} unclosed #if on lines {stack}")
+    for branch in true_branches(contents, "IOS27_1_SDK"):
+        # Call sites use `#available(iOS 27.1`. A type or function wrapped in
+        # `@available(iOS 27.1` is the same runtime gate; a second `#available`
+        # inside that scope is an unnecessary check.
+        has_runtime = "#available(iOS 27.1" in branch or "@available(iOS 27.1" in branch
+        check(has_runtime, f"{label}: #if IOS27_1_SDK block missing #available(iOS 27.1")
     guard_count += contents.count("#if IOS27_1_SDK")
     check(not re.search(r"\.hingeAngle\b", contents), f"hingeAngle is not a symbol: {label}")
     check(not re.search(r"\b(?:windowScene|scene)\.interfaceOrientation\b", contents),
@@ -76,6 +115,13 @@ for name in ("UIKitDemo", "SwiftUIDemo"):
     project = load(f"Demos/{name}/{name}.xcodeproj/project.pbxproj")
     check("IPHONEOS_DEPLOYMENT_TARGET = 18.0" in project, f"{name}: bad deployment target")
     check("SWIFT_VERSION = 5.0" in project, f"{name}: wrong language mode")
+    check('name = "Debug-27.1"' in project, f"{name}: missing Debug-27.1 configuration")
+    check("IOS27_1.xcconfig" in project and "baseConfigurationReference" in project,
+          f"{name}: IOS27_1.xcconfig is not a configuration file")
+    check("SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;" not in project,
+          f"{name}: literal DEBUG overrides the project xcconfig")
+    check('SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)"' in project,
+          f"{name}: compilation conditions must inherit the xcconfig")
 for name in ("README.md", "README.zh-CN.md"):
     check("Demos/README.md" in load(name), f"Missing demo link in {name}")
 

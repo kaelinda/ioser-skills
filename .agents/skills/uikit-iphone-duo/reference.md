@@ -208,7 +208,7 @@ final class PlayerController: UIViewController {
 
 Returning `.disabled` from a playback controller matches the documented example (full-screen video with toolbar controls). Do not change it when playback pauses.
 
-`UIVerticalBarCompressionBehavior` (iOS 27.1 beta) describes priority when navigation/toolbar items and tab items share a compact vertical bar. Cases: `.automatic`, `.prefersBarItems`, `.prefersTabBar`. The documented owner is **`UINavigationItem.verticalBarCompressionBehavior`** (not `UIViewController` or `UINavigationController`). For example, when the new SDK is available:
+`UIVerticalBarCompressionBehavior` (iOS 27.1 beta) describes priority when navigation/toolbar items and tab items share a compact vertical bar. The symbol page lists `.automatic`, `.prefersBarItems`, and `.prefersTabBar`. The documented owner is **`UINavigationItem.verticalBarCompressionBehavior`** (not `UIViewController` or `UINavigationController`). For example, when the new SDK is available:
 
 ```swift
 if #available(iOS 27.1, *) {
@@ -273,7 +273,7 @@ final class HingeMonitor: UIViewController {
 
 ### SwiftUI `onHingeChange` (verified)
 
-Apple documents `View.onHingeChange(isEnabled:_:)`, with an escaping `(DeviceHingeContext, DeviceHingeContext) -> Void` callback. `DeviceHingeContext.hinge` is an optional `DeviceHinge`; its `angle` is a **SwiftUI `Angle`**, whereas UIKit `UIHinge.angle` is a `CGFloat` in radians. These types must not be mixed.
+Apple documents `View.onHingeChange(isEnabled:_:)`, with an escaping `(DeviceHingeContext, DeviceHingeContext) -> Void` callback. The symbol pages declare `DeviceHingeContext.hinge` as `var hinge: DeviceHinge?` and `DeviceHinge.angle` as `var angle: Angle`. UIKit `UIHinge.angle` is a `CGFloat` in radians. These types must not be mixed.
 
 ```swift
 @available(iOS 27.1, *)
@@ -326,13 +326,12 @@ func makeRoot(primary: UIViewController, secondary: UIViewController) -> UIViewC
 
 The iOS 27.1 pages do not publish a compiler version. **Apple's Xcode 27 and Xcode 27.1 release notes both list Swift 6.4.** `#if compiler(>=6.4)` therefore **does not** distinguish their SDKs: on Xcode 27 the branch is taken and the 27.1 symbols fail to compile. Gate them with a custom compilation condition, and use `#available` for the runtime check. `#if canImport(UIKit)` does not exclude an older UIKit module that lacks these symbols.
 
-Set `SWIFT_ACTIVE_COMPILATION_CONDITIONS` from an xcconfig, and only when the toolchain is Xcode 27.1 or later. `Demos/Config/IOS27_1.xcconfig` contains:
+Set the condition from xcconfig files, and only build that configuration with Xcode 27.1 or later. The demos use two layers:
 
-```
-SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) IOS27_1_SDK
-```
+- **Project level**, configurations `Debug` and `Debug-27.1`: `Demos/Config/Debug.xcconfig` sets `SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG`. The project build setting is `$(inherited)`, so it does not replace the file. A literal `DEBUG` in the project editor would.
+- **Target level**, configuration `Debug-27.1` only: `Demos/Config/IOS27_1.xcconfig` sets `SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) IOS27_1_SDK`. A target xcconfig is above the project build setting, so the resolved value is `DEBUG IOS27_1_SDK`. The target build setting stays `$(inherited)`. A literal on the target would override the file and drop `IOS27_1_SDK`.
 
-Assign that file as the configuration’s Configuration File. Do not also set `SWIFT_ACTIVE_COMPILATION_CONDITIONS` on the target, or the target value overrides the xcconfig. `$(inherited)` keeps conditions such as `DEBUG`.
+The shared scheme `UIKitDemo-27.1` / `SwiftUIDemo-27.1` selects `Debug-27.1`. The plain `Debug` scheme does not.
 
 ```swift
 #if IOS27_1_SDK
@@ -394,6 +393,9 @@ if #available(iOS 27.1, *) {
 - [UIVerticalBarCompressionBehavior](https://developer.apple.com/documentation/uikit/uiverticalbarcompressionbehavior)
 - [UIHingeInteraction](https://developer.apple.com/documentation/uikit/uihingeinteraction)
 - [UIHinge](https://developer.apple.com/documentation/uikit/uihinge)
+- [DeviceHinge.angle](https://developer.apple.com/documentation/swiftui/devicehinge/angle)
+- [DeviceHingeContext.hinge](https://developer.apple.com/documentation/swiftui/devicehingecontext/hinge)
+- [UIVerticalBarCompressionBehavior.prefersBarItems](https://developer.apple.com/documentation/uikit/uiverticalbarcompressionbehavior/prefersbaritems)
 - [UIScreen.main](https://developer.apple.com/documentation/uikit/uiscreen/main)
 
 No WWDC session title about iPhone Duo or a foldable iPhone was present in the static WWDC26 video index retrieved, so none is cited. WWDC25 design sessions are listed from `uikit-liquid-glass` when the screen also adopts the system material.
