@@ -2,20 +2,20 @@ import UIKit
 
 enum D4SplitArrangementPage {
     static func make() -> UIViewController {
-        // TODO: compiler(>=6.4) is an unconfirmed threshold. See DuoCompilerGuard.
-        #if compiler(>=6.4)
+        // SDK opt-in requires Xcode 27.1. See DuoCompilerGuard.
+        #if IOSER_DUO_SDK_27_1
         if #available(iOS 27.1, *) {
             return SplitArrangementController()
         } else {
-            return RequiresXcode271Controller(page: "D4 Split arrangement")
+            return RequiresXcode271Controller(page: "D4 Split arrangement", reason: .runtime)
         }
         #else
-        return RequiresXcode271Controller(page: "D4 Split arrangement")
+        return RequiresXcode271Controller(page: "D4 Split arrangement", reason: .sdk)
         #endif
     }
 }
 
-#if compiler(>=6.4)
+#if IOSER_DUO_SDK_27_1
 @available(iOS 27.1, *)
 final class SplitArrangementController: StackPageController {
     private let host = UIArrangementViewController()

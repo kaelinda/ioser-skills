@@ -1,15 +1,23 @@
 import UIKit
 
-/// Shown when the iOS 27.1 SDK symbols are not compiled in, or the OS is older.
+/// Distinguishes missing SDK/compile opt-in from an older running OS.
 final class RequiresXcode271Controller: StackPageController {
-    init(page: String) {
+    enum Reason { case sdk, runtime }
+    private let reason: Reason
+
+    init(page: String, reason: Reason = .sdk) {
+        self.reason = reason
         super.init(pageTitle: page)
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        heading("Requires Xcode 27.1")
-        body(DuoCompilerGuard.note)
-        body("This placeholder is the page you get when the compiler guard excludes the iOS 27.1 symbols, or when the running system is older than iOS 27.1.")
+        if reason == .sdk {
+            heading("Requires Xcode 27.1 SDK + opt-in")
+            body(DuoCompilerGuard.note)
+        } else {
+            heading("Requires iOS 27.1 runtime")
+            body("The SDK symbols were compiled, but this device runs an older iOS version.")
+        }
     }
 }

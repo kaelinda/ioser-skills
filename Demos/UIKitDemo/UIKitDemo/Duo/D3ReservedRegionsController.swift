@@ -2,20 +2,20 @@ import UIKit
 
 enum D3ReservedRegionsPage {
     static func make() -> UIViewController {
-        // TODO: compiler(>=6.4) is an unconfirmed threshold. See DuoCompilerGuard.
-        #if compiler(>=6.4)
+        // SDK opt-in requires Xcode 27.1. See DuoCompilerGuard.
+        #if IOSER_DUO_SDK_27_1
         if #available(iOS 27.1, *) {
             return ReservedRegionsController()
         } else {
-            return RequiresXcode271Controller(page: "D3 Reserved regions")
+            return RequiresXcode271Controller(page: "D3 Reserved regions", reason: .runtime)
         }
         #else
-        return RequiresXcode271Controller(page: "D3 Reserved regions")
+        return RequiresXcode271Controller(page: "D3 Reserved regions", reason: .sdk)
         #endif
     }
 }
 
-#if compiler(>=6.4)
+#if IOSER_DUO_SDK_27_1
 @available(iOS 27.1, *)
 final class ReservedRegionsController: StackPageController {
     private let readout = UILabel()
