@@ -3,6 +3,12 @@ set -euo pipefail
 APP_PATH="$1"
 BUNDLE_ID="$2"
 [[ -d "$APP_PATH" ]] || { echo "Missing app: $APP_PATH" >&2; exit 1; }
+[[ -f "$APP_PATH/Info.plist" ]] || { echo "Missing built Info.plist: $APP_PATH" >&2; exit 1; }
+ACTUAL_BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")"
+[[ "$ACTUAL_BUNDLE_ID" == "$BUNDLE_ID" ]] || {
+    echo "Bundle ID mismatch: expected '$BUNDLE_ID', got '$ACTUAL_BUNDLE_ID'" >&2
+    exit 1
+}
 
 DEVICE="$(xcrun simctl list devices available --json | python3 -c '
 import json,re,sys

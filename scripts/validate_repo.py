@@ -61,6 +61,9 @@ check("UIView.LayoutRegion.bar(onEdge:extent:)" in ref, "Missing bar region API"
 check("Xcode 27 and Xcode 27.1 ship Swift 6.4" in load("Demos/README.md"),
       "Missing SDK version explanation")
 
+for required_key in ("CFBundleIdentifier", "CFBundleExecutable", "CFBundlePackageType"):
+    check("<key>" + required_key + "</key>" in load("Demos/UIKitDemo/Info.plist"),
+          f"UIKitDemo Info.plist missing {required_key}")
 for name in ("UIKitDemo", "SwiftUIDemo"):
     project = load(f"Demos/{name}/{name}.xcodeproj/project.pbxproj")
     check("IPHONEOS_DEPLOYMENT_TARGET = 18.0" in project, f"{name}: bad deployment target")
