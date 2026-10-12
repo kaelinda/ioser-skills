@@ -30,10 +30,10 @@ final class G6SystemBarsController: StackPageController {
         row.addArrangedSubview(shareSwitch)
         stack.addArrangedSubview(row)
 
-        let showTabs = UIButton(type: .system)
-        showTabs.setTitle("Show a tab bar without a custom background", for: .normal)
-        showTabs.addTarget(self, action: #selector(showTabs), for: .touchUpInside)
-        stack.addArrangedSubview(showTabs)
+        let showTabsButton = UIButton(type: .system)
+        showTabsButton.setTitle("Show a tab bar without a custom background", for: .normal)
+        showTabsButton.addTarget(self, action: #selector(showTabs), for: .touchUpInside)
+        stack.addArrangedSubview(showTabsButton)
         refreshItems()
     }
 
