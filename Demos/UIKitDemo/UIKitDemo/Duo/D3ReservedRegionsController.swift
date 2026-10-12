@@ -68,7 +68,8 @@ final class ReservedRegionsController: StackPageController {
             (12, 12), (width - 144, 12),
             (12, height - 56), (width - 144, height - 56)
         ]
-        let safe = choices.first { x, y in
+        let safe = choices.first { candidate in
+            let (x, y) = candidate
             let rect = CGRect(x: x, y: y, width: 132, height: 44)
             return blocked.allSatisfy { !$0.intersects(rect) }
         }
