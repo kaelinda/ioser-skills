@@ -1,0 +1,98 @@
+name: Skills and iOS demos
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate skill mirrors, API checks and SDK guards
+        run: python3 scripts/validate_repo.py
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode environment
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+      - name: Build both apps without 27.1-only symbols
+        shell: bash
+        run: |
+          set -euo pipefail
+          for app in UIKitDemo SwiftUIDemo; do
+            xcodebuild -project "Demos/$app/$app.xcodeproj" -scheme "$app" \
+              -configuration Debug -sdk iphonesimulator \
+              -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "$RUNNER_TEMP/$app" \
+              CODE_SIGNING_ALLOWED=NO build
+          done
+      - name: Smoke-launch UIKitDemo and SwiftUIDemo
+        shell: bash
+        run: |
+          bash scripts/sim-smoke.sh "$RUNNER_TEMP/UIKitDemo/Build/Products/Debug-iphonesimulator/UIKitDemo.app" dev.kaelinda.ioser.UIKitDemo
+          bash scripts/sim-smoke.sh "$RUNNER_TEMP/SwiftUIDemo/Build/Products/Debug-iphonesimulator/SwiftUIDemo.app" dev.kaelinda.ioser.SwiftUIDemo
+      - name: Compile 27.1-only paths when SDK is available
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          if python3 -c 'import sys; v=tuple(map(int,sys.argv[1].split(".")[:2])); sys.exit(0 if v >= (27,1) else 1)' "$SDK"; then
+            for app in UIKitDemo SwiftUIDemo; do
+              xcodebuild -project "Demos/$app/$app.xcodeproj" -scheme "$app" \
+                -configuration Debug -sdk iphonesimulator \
+                -destination 'generic/platform=iOS Simulator' \
+                -derivedDataPath "$RUNNER_TEMP/$app-duo" \
+                CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS=-DIOSER_DUO_SDK_27_1 build
+            done
+          else
+            echo "::notice::No iOS 27.1 SDK on runner; Duo-only compilation skipped."
+          fi
+
+
+  duo-sdk:
+    # GitHub's dedicated preview image tracks the newest Xcode 27 toolchain.
+    # Until iOS 27.1 rolls out, the new-API compilation is explicitly skipped.
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect newest Xcode / iOS SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+      - name: Build both demos using the Xcode 27 SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          for app in UIKitDemo SwiftUIDemo; do
+            xcodebuild -project "Demos/$app/$app.xcodeproj" -scheme "$app" \
+              -configuration Debug -sdk iphonesimulator \
+              -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "$RUNNER_TEMP/$app-xcode27" \
+              CODE_SIGNING_ALLOWED=NO build
+          done
+      - name: Compile new iOS 27.1 APIs with Xcode 27.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          if python3 -c 'import sys; v=tuple(map(int,sys.argv[1].split(".")[:2])); sys.exit(0 if v >= (27,1) else 1)' "$SDK"; then
+            for app in UIKitDemo SwiftUIDemo; do
+              xcodebuild -project "Demos/$app/$app.xcodeproj" -scheme "$app" \
+                -configuration Debug -sdk iphonesimulator \
+                -destination 'generic/platform=iOS Simulator' \
+                -derivedDataPath "$RUNNER_TEMP/$app-xcode271" \
+                CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS=-DIOSER_DUO_SDK_27_1 build
+            done
+          else
+            echo "::notice::Xcode 27 runner currently has iOS SDK $SDK; iOS 27.1-only compilation not tested."
+          fi

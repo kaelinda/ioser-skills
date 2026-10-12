@@ -11,6 +11,10 @@ The two skills here are the UIKit counterparts of `swiftui-liquid-glass` and `sw
 
 APIs are taken from Apple’s documentation. Anything that was not on the pages we could retrieve is marked unverified inside the skill. iOS 27.1 symbols were still marked beta on those pages (retrieved 11 October 2026).
 
+## Demos
+
+[Demos/UIKitDemo](Demos/UIKitDemo) and [Demos/SwiftUIDemo](Demos/SwiftUIDemo) are small apps that walk the skill rules. Deployment target is iOS 18. iOS 26 symbols use `#available`. iOS 27.1 symbols use the explicit `IOSER_DUO_SDK_27_1` compile flag (Xcode 27.1 SDK only); Swift 6.4 alone cannot distinguish Xcode 27 from Xcode 27.1. Open the `.xcodeproj`, or regenerate it from `project.yml` with XcodeGen. See [Demos/README.md](Demos/README.md).
+
 ## Install
 
 Install the pack, or one skill, with the [skills CLI](https://github.com/vercel-labs/skills):
@@ -47,7 +51,7 @@ cp -R ioser-skills/skills/uikit-liquid-glass ~/.cursor/skills/
 
 The same folders are also checked in under `.agents/skills/` so a harness that discovers skills from that path can read them in place.
 
-Liquid Glass symbols need an SDK that includes iOS 26. Duo symbols need an SDK that includes iOS 27.1. This repository does not ship a sample app.
+Liquid Glass symbols need an SDK that includes iOS 26. Duo symbols need an SDK that includes iOS 27.1. Both UIKit and SwiftUI demo apps are included in [Demos](Demos/README.md).
 
 ## Layout
 
