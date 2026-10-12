@@ -26,30 +26,31 @@ Checked against Apple’s documentation on 11 October 2026.
 - Increase Contrast is `UIAccessibility.isDarkerSystemColorsEnabled` (the page’s own description) plus `traitCollection.accessibilityContrast`. G9 also reads Reduce Transparency and Reduce Motion.
 - `AVCaptureDevice.RotationCoordinator` is iOS 17. D7 does not start a capture session. `CameraCaptureAccessory` remains SwiftUI-only; no UIKit type was found.
 
-## iOS 27.1 guard
+## iOS 27.1 SDK opt-in
 
-```swift
-// TODO: 6.4 is not confirmed by Apple documentation.
-#if compiler(>=6.4)
-if #available(iOS 27.1, *) {
-    // page
-} else {
-    // placeholder title: Requires Xcode 27.1
-}
-#else
-// placeholder title: Requires Xcode 27.1
-#endif
+Both Xcode 27 and Xcode 27.1 ship Swift 6.4, so `#if compiler(>=6.4)` is **not** a way to detect the iOS 27.1 SDK. New symbols are behind the explicit `IOSER_DUO_SDK_27_1` compile flag, **only** when building with Xcode 27.1. Runtime paths also use `#available(iOS 27.1, *)`.
+
+Without the flag, all pages still compile without the 27.1 SDK symbols and display a distinct SDK-required placeholder. On a Mac with Xcode 27.1 and its matching SDK, build from the repository root:
+
+```bash
+xcodebuild -project Demos/UIKitDemo/UIKitDemo.xcodeproj -scheme UIKitDemo \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS='-DIOSER_DUO_SDK_27_1' build
+
+xcodebuild -project Demos/SwiftUIDemo/SwiftUIDemo.xcodeproj -scheme SwiftUIDemo \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS='-DIOSER_DUO_SDK_27_1' build
 ```
 
-`canImport(UIKit)` is not used as a 27.1 test. Replace `6.4` with the compiler that ships in the Xcode that contains the iOS 27.1 SDK.
+If you use Xcode's GUI, set `-DIOSER_DUO_SDK_27_1` in **Other Swift Flags** for a dedicated Xcode 27.1 configuration. Do not enable it in Xcode 27 or earlier. For CI, the SDK-27.1 job enables it only after checking the installed SDK version. [Apple Xcode 27.1 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_1-release-notes).
 
 ## Unverified on purpose
 
-- SwiftUI `onHingeChange` was not in the SwiftUI symbol index. S-D4 says so and does not call it. D8 hosts a SwiftUI explanation with `UIHostingController` and, when the guard passes, observes `UIHingeInteraction` instead.
+- Apple documents SwiftUI `View.onHingeChange(isEnabled:_:)`; S-D4 implements it behind the explicit SDK flag. UIKit D8 separately observes `UIHingeInteraction`.
 - `layer.cornerRadius` ignoring glass is not stated in the docs that were retrieved. G3 uses `cornerConfiguration` and does not claim the layer property is dead.
 - Animating `UIVisualEffectView.effect` for `UIGlassEffect` is not documented. G4 replaces the effect when spacing changes and does not claim a morph.
 - Swift `ViewProperties` for split and overlay arrangements was only an associated type. D4 builds a `DimensionRange` and does not call `setViewProperties`.
-- `UIVerticalBarCompressionBehavior` has no property on the pages that were fetched. D6 does not assign it.
-- `layoutRegionForBarOnEdge` was not found.
+- The documented priority property is `UINavigationItem.verticalBarCompressionBehavior`; D6 sets it on a navigation item.
+- Custom Swift UIKit bar layout uses `UIView.LayoutRegion.bar(onEdge:extent:)` and `view.layoutGuide(for:)`; there is no same-named `UIViewController` method.
 
 No sample was copied from conorluddy/LiquidGlassReference or SohrabZ/liquid-glass-skills.

@@ -18,7 +18,7 @@ Apple’s documentation is the source of truth. Prefer a symbol page on develope
 - State the iOS version from the documentation’s availability.
 - If a page marks the symbol beta, say so.
 - If you could not open the page, or the page does not mention the behavior, label that item **unverified** or **not found**. Do not guess a signature.
-- For symbols that exist only in a newer SDK (today, iOS 27.1), show `#available`. A `#if compiler(>=…)` or `canImport` guard is optional and must be labeled unconfirmed unless you have checked it against the Xcode that contains that SDK. `canImport(UIKit)` is not enough to detect a new UIKit symbol.
+- For symbols that exist only in a newer SDK (today, iOS 27.1), show `#available`. For iOS 27.1 symbols, use the explicit `IOSER_DUO_SDK_27_1` build flag **only with Xcode 27.1**, plus `#available` for runtime compatibility. Apple reports Swift 6.4 for both Xcode 27 and Xcode 27.1, so `#if compiler(>=6.4)` is not an SDK check. `canImport(UIKit)` also cannot detect those symbols.
 - Write samples yourself. Do not paste code from another repository or from Apple’s articles.
 - Paraphrase. Do not copy documentation sentences or another skill’s prose.
 
@@ -36,5 +36,5 @@ Check that:
 
 - `name` in the frontmatter matches the directory
 - every new symbol has a doc link and an iOS version, or is in the unverified list
-- samples use only symbols you verified, plus availability checks
+- samples use only symbols you verified, plus availability checks, and do not confuse compiler and SDK versions
 - `.agents/skills/` matches `skills/`

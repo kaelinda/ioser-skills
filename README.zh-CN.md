@@ -13,7 +13,7 @@ API 以 Apple 官方文档为准。检索时文档里没有的符号，技能里
 
 ## 演示
 
-[Demos/UIKitDemo](Demos/UIKitDemo) 和 [Demos/SwiftUIDemo](Demos/SwiftUIDemo) 是对照技能规则的小 App。部署目标是 iOS 18。iOS 26 的符号用 `#available`。iOS 27.1 的符号包在 `#if compiler(>=6.4)` 里，并注明该阈值未经确认。用 Xcode 打开 `.xcodeproj`，或用 XcodeGen 根据 `project.yml` 重新生成。说明见 [Demos/README.md](Demos/README.md)。
+[Demos/UIKitDemo](Demos/UIKitDemo) 和 [Demos/SwiftUIDemo](Demos/SwiftUIDemo) 是对照技能规则的小 App。部署目标是 iOS 18。iOS 26 的符号用 `#available`。iOS 27.1 专属符号通过显式 `IOSER_DUO_SDK_27_1` 编译标志启用（只可在 Xcode 27.1 SDK 下使用）；Swift 6.4 无法区分 Xcode 27 与 27.1。用 Xcode 打开 `.xcodeproj`，或用 XcodeGen 根据 `project.yml` 重新生成。说明见 [Demos/README.md](Demos/README.md)。
 
 ## 安装
 
@@ -51,7 +51,7 @@ cp -R ioser-skills/skills/uikit-liquid-glass ~/.cursor/skills/
 
 仓库里的 `.agents/skills/` 与 `skills/` 内容相同，方便直接从该路径发现技能。
 
-Liquid Glass 需要带 iOS 26 的 SDK。Duo 相关符号需要带 iOS 27.1 的 SDK。本仓库不包含示例 App。
+Liquid Glass 需要带 iOS 26 的 SDK。Duo 相关符号需要带 iOS 27.1 的 SDK。本仓库包含 UIKit 和 SwiftUI 示例 App，参见 [Demos/README.md](Demos/README.md)。
 
 ## 目录
 
