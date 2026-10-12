@@ -1,3 +1,6 @@
+# iOS 27.1 symbols compile only when SWIFT_ACTIVE_COMPILATION_CONDITIONS
+# includes IOS27_1_SDK. See ../Config/IOS27_1.xcconfig. Xcode 27 and 27.1
+# both ship Swift 6.4, so do not enable that file on Xcode 27.0.
 name: UIKitDemo
 options:
   bundleIdPrefix: dev.kaelinda.ioser

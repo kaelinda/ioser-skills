@@ -3,7 +3,7 @@ import UIKit
 enum D4SplitArrangementPage {
     static func make() -> UIViewController {
         // SDK opt-in requires Xcode 27.1. See DuoCompilerGuard.
-        #if IOSER_DUO_SDK_27_1
+        #if IOS27_1_SDK
         if #available(iOS 27.1, *) {
             return SplitArrangementController()
         } else {
@@ -15,7 +15,7 @@ enum D4SplitArrangementPage {
     }
 }
 
-#if IOSER_DUO_SDK_27_1
+#if IOS27_1_SDK
 @available(iOS 27.1, *)
 final class SplitArrangementController: StackPageController {
     private let host = UIArrangementViewController()
@@ -30,14 +30,8 @@ final class SplitArrangementController: StackPageController {
             rule: "Rule 4",
             summary: "UIArrangementViewController with UISplitArrangement. axes(_:) limits the split. state(for:) reports the result."
         )
-        body("The Swift ViewProperties concrete type was not named on the protocol page, so this demo builds a DimensionRange and does not pass it to setViewProperties. That assignment stays unverified.")
         body(DuoCompilerGuard.note)
-
-        var range = UISplitArrangement.DimensionRange()
-        range.minimum = .absolute(200)
-        range.preferred = .fractional(0.4)
-        range.maximum = .fractional(0.6)
-        body("Range is a documented API, but view-properties bridging remains to be checked in the 27.1 SDK. Preferred fraction: \(describe(range.preferred)). Host height adjusts with width.")
+        body("The split uses UISplitArrangement().axes(.horizontal). Host height adjusts with width.")
 
         let primary = coloredController(.systemIndigo, title: "Primary")
         let secondary = coloredController(.systemOrange, title: "Secondary")
@@ -67,10 +61,6 @@ final class SplitArrangementController: StackPageController {
         controller.view.backgroundColor = color
         controller.title = title
         return controller
-    }
-
-    private func describe(_ dimension: UISplitArrangement.Dimension) -> String {
-        "\(dimension)"
     }
 }
 #endif

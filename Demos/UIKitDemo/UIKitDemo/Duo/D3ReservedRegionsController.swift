@@ -2,7 +2,7 @@ import UIKit
 
 enum D3ReservedRegionsPage {
     static func make() -> UIViewController {
-        #if IOSER_DUO_SDK_27_1
+        #if IOS27_1_SDK
         if #available(iOS 27.1, *) { return ReservedRegionsController() }
         return RequiresXcode271Controller(page: "D3 Reserved regions", reason: .runtime)
         #else
@@ -11,7 +11,7 @@ enum D3ReservedRegionsPage {
     }
 }
 
-#if IOSER_DUO_SDK_27_1
+#if IOS27_1_SDK
 @available(iOS 27.1, *)
 final class ReservedRegionsController: StackPageController {
     private let stage = UIView()
@@ -27,7 +27,7 @@ final class ReservedRegionsController: StackPageController {
         cite(
             skill: "skills/uikit-iphone-duo/SKILL.md",
             rule: "Rule 3",
-            summary: "Query occlusion and division regions and move custom controls out of the active reserved rectangles."
+            summary: "UIView.reservedRegions(kind:options:) returns UIView.ReservedRegion values. Move custom controls out of the active rectangles."
         )
         body("The blue button picks an unobstructed corner of the stage. If no safe corner exists, it hides rather than overlap a camera or fold.")
 
@@ -58,8 +58,8 @@ final class ReservedRegionsController: StackPageController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         guard stage.bounds.width >= 156, stage.bounds.height >= 80 else { return }
-        let divisions = view.reservedRegions(kind: .division, options: .includeInactive)
-        let occlusions = view.reservedRegions(kind: .occlusion, options: .includeInactive)
+        let divisions: [UIView.ReservedRegion] = view.reservedRegions(kind: .division, options: .includeInactive)
+        let occlusions: [UIView.ReservedRegion] = view.reservedRegions(kind: .occlusion, options: .includeInactive)
         let active = (divisions + occlusions).filter { $0.isActive }
         let blocked = active.map { stage.convert($0.frame, from: view) }
         let width = stage.bounds.width

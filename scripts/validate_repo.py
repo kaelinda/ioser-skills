@@ -46,8 +46,16 @@ for path in sources:
             if stack:
                 stack.pop()
     check(not stack, f"{label} unclosed #if on lines {stack}")
-    guard_count += contents.count("#if IOSER_DUO_SDK_27_1")
+    guard_count += contents.count("#if IOS27_1_SDK")
+    check(not re.search(r"\.hingeAngle\b", contents), f"hingeAngle is not a symbol: {label}")
+    check(not re.search(r"\b(?:windowScene|scene)\.interfaceOrientation\b", contents),
+          f"Deprecated UIWindowScene.interfaceOrientation: {label}")
+    check("UISplitArrangementViewProperties" not in contents, f"Unverified split view properties: {label}")
+    check("setViewProperties" not in contents, f"Unverified setViewProperties: {label}")
 check(guard_count >= 7, "iOS 27.1 compile flag missing from demos")
+xcconfig = load("Demos/Config/IOS27_1.xcconfig")
+check("SWIFT_ACTIVE_COMPILATION_CONDITIONS" in xcconfig and "IOS27_1_SDK" in xcconfig,
+      "xcconfig must set SWIFT_ACTIVE_COMPILATION_CONDITIONS for IOS27_1_SDK")
 
 check(".onHingeChange" in load("Demos/SwiftUIDemo/SwiftUIDemo/Duo/SD4Hinge.swift"),
       "Missing SwiftUI hinge observer")

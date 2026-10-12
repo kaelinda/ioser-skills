@@ -13,7 +13,7 @@ APIs are taken from Apple’s documentation. Anything that was not on the pages 
 
 ## Demos
 
-[Demos/UIKitDemo](Demos/UIKitDemo) and [Demos/SwiftUIDemo](Demos/SwiftUIDemo) are small apps that walk the skill rules. Deployment target is iOS 18. iOS 26 symbols use `#available`. iOS 27.1 symbols use the explicit `IOSER_DUO_SDK_27_1` compile flag (Xcode 27.1 SDK only); Swift 6.4 alone cannot distinguish Xcode 27 from Xcode 27.1. Open the `.xcodeproj`, or regenerate it from `project.yml` with XcodeGen. See [Demos/README.md](Demos/README.md).
+[Demos/UIKitDemo](Demos/UIKitDemo) and [Demos/SwiftUIDemo](Demos/SwiftUIDemo) are small apps that walk the skill rules. Deployment target is iOS 18. iOS 26 symbols use `#available`. iOS 27.1 symbols use the `IOS27_1_SDK` compilation condition from `Demos/Config/IOS27_1.xcconfig` (Xcode 27.1 SDK only); Swift 6.4 alone cannot distinguish Xcode 27 from Xcode 27.1. Open the `.xcodeproj`, or regenerate it from `project.yml` with XcodeGen. See [Demos/README.md](Demos/README.md).
 
 ## Install
 

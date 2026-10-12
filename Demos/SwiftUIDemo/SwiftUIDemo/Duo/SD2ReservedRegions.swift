@@ -7,10 +7,10 @@ struct SD2ReservedRegions: View {
             title: "S-D2 Reserved regions",
             skill: "skills/uikit-iphone-duo/SKILL.md",
             rule: "Rule 3",
-            summary: "GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:) is the documented SwiftUI query. A view modifier named reservedRegions was not on the pages retrieved."
+            summary: "SwiftUI reserved regions come from GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:). There is no View modifier with that name."
         ) {
             // Explicit SDK opt-in; see DuoCompilerGuardNote.
-            #if IOSER_DUO_SDK_27_1
+            #if IOS27_1_SDK
             if #available(iOS 27.1, *) {
                 ReservedRegionProbe()
             } else {
@@ -23,7 +23,7 @@ struct SD2ReservedRegions: View {
     }
 }
 
-#if IOSER_DUO_SDK_27_1
+#if IOS27_1_SDK
 @available(iOS 27.1, *)
 private struct ReservedRegionProbe: View {
     var body: some View {

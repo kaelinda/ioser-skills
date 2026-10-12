@@ -3,7 +3,7 @@ import UIKit
 enum D6VerticalBarPage {
     static func make() -> UIViewController {
         // SDK opt-in requires Xcode 27.1. See DuoCompilerGuard.
-        #if IOSER_DUO_SDK_27_1
+        #if IOS27_1_SDK
         if #available(iOS 27.1, *) {
             return VerticalBarMenuController()
         } else {
@@ -15,7 +15,7 @@ enum D6VerticalBarPage {
     }
 }
 
-#if IOSER_DUO_SDK_27_1
+#if IOS27_1_SDK
 @available(iOS 27.1, *)
 final class VerticalBarMenuController: StackPageController {
     init() { super.init(pageTitle: "D6 Vertical bar") }

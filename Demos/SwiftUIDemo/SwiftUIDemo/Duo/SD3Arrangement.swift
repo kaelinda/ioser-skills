@@ -10,7 +10,7 @@ struct SD3Arrangement: View {
             summary: "ArrangementView is the SwiftUI counterpart of UIArrangementViewController. .split and .overlay are ArrangementViewStyle values, and axes(_:) limits them."
         ) {
             // Explicit SDK opt-in; see DuoCompilerGuardNote.
-            #if IOSER_DUO_SDK_27_1
+            #if IOS27_1_SDK
             if #available(iOS 27.1, *) {
                 ArrangementSamples()
             } else {
@@ -23,7 +23,7 @@ struct SD3Arrangement: View {
     }
 }
 
-#if IOSER_DUO_SDK_27_1
+#if IOS27_1_SDK
 @available(iOS 27.1, *)
 private struct ArrangementSamples: View {
     @State private var overlay = false

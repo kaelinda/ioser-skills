@@ -11,9 +11,9 @@ final class D1GeometryController: StackPageController {
         cite(
             skill: "skills/uikit-iphone-duo/SKILL.md",
             rule: "Rules 2 and 10",
-            summary: "Read UIWindowScene.effectiveGeometry (iOS 16). Do not use UIScreen.main or UIWindowScene.interfaceOrientation."
+            summary: "Read UIWindowScene.effectiveGeometry (iOS 16), including Geometry.interfaceOrientation. UIWindowScene.interfaceOrientation is deprecated in iOS 26."
         )
-        body("Apple’s page lists effectiveGeometry as introduced in iOS 16. The iOS 26 deprecation message on UIWindowScene.interfaceOrientation says to use effectiveGeometry.interfaceOrientation. windowScene(_:didUpdateEffectiveGeometry:) and Geometry.isInteractivelyResizing are iOS 26.")
+        body("Apple’s page lists effectiveGeometry as introduced in iOS 16. UIWindowScene.interfaceOrientation has been deprecated since iOS 26; this page reads effectiveGeometry.interfaceOrientation instead. windowScene(_:didUpdateEffectiveGeometry:) and Geometry.isInteractivelyResizing are iOS 26.")
         readout.numberOfLines = 0
         readout.font = .preferredFont(forTextStyle: .callout)
         stack.addArrangedSubview(readout)

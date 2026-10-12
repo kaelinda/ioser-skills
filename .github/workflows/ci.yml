@@ -52,7 +52,8 @@ jobs:
                 -configuration Debug -sdk iphonesimulator \
                 -destination 'generic/platform=iOS Simulator' \
                 -derivedDataPath "$RUNNER_TEMP/$app-duo" \
-                CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS=-DIOSER_DUO_SDK_27_1 build
+                -xcconfig Demos/Config/IOS27_1.xcconfig \
+                CODE_SIGNING_ALLOWED=NO build
             done
           else
             echo "::notice::No iOS 27.1 SDK on runner; Duo-only compilation skipped."
@@ -91,7 +92,8 @@ jobs:
                 -configuration Debug -sdk iphonesimulator \
                 -destination 'generic/platform=iOS Simulator' \
                 -derivedDataPath "$RUNNER_TEMP/$app-xcode271" \
-                CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS=-DIOSER_DUO_SDK_27_1 build
+                -xcconfig Demos/Config/IOS27_1.xcconfig \
+                CODE_SIGNING_ALLOWED=NO build
             done
           else
             echo "::notice::Xcode 27 runner currently has iOS SDK $SDK; iOS 27.1-only compilation not tested."

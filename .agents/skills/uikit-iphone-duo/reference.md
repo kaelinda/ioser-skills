@@ -95,6 +95,10 @@ func avoidFoldAndCamera(in view: UIView) {
 
 ObjC names on the same pages: `reservedRegionsOfKind:`, `reservedRegionsOfKind:options:`, `UIViewReservedRegionKind.divisionRegionKind`, `occlusionRegionKind`, `UIViewReservedRegionQueryOptionsIncludeInactive`.
 
+### SwiftUI
+
+SwiftUI’s `ReservedRegion` is a separate struct (`frame`, `isActive`, `kind`, `margins`). The query is `GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:) -> [ReservedRegion]`, not a `View` modifier. `kind` is `.division` or `.occlusion`. The third parameter’s concrete type was not copied here; pass `kind` and `options` the way the demo does, and confirm the layout-direction argument in the iOS 27.1 SDK before naming it.
+
 ## Arrangements
 
 `UIArrangementViewController` (iOS 27.1 beta) lays out a primary and a secondary view controller from available size, size class, and hardware.
@@ -122,15 +126,7 @@ ObjC names on the same pages: `reservedRegionsOfKind:`, `reservedRegionsOfKind:o
 - `Dimension.automatic`, `.intrinsic`, `.absolute(CGFloat)`, `.fractional(CGFloat)` — fraction is the fraction of the container on the ObjC `fractionalDimension:` page
 - `DimensionRange()` with settable `minimum`, `preferred`, and `maximum` of type `Dimension`
 
-The arrangement protocol also has:
-
-```swift
-var defaultViewProperties: Self.ViewProperties { get }
-mutating func setViewProperties(_ properties: Self.ViewProperties,
-                                for placement: UIArrangementViewController.ViewPlacement)
-```
-
-`ViewProperties` is an associated type. The protocol page does not name the concrete type for `UISplitArrangement`. The ObjC class documents `defaultViewProperties` and `setViewProperties:forPlacement:` using `UISplitArrangementViewProperties`, whose `width` and `height` are `UISplitArrangementDimensionRange` and whose `layoutPriority` is `CGFloat`. Whether the Swift struct’s `ViewProperties` is that class, or a nested Swift type, was **not** spelled out (**unverified** bridging). Build a `DimensionRange` safely; assign it through view properties only after the SDK shows the concrete type.
+`UISplitArrangementViewProperties` and `setViewProperties(_:for:)` were not on the retrieved symbol pages. Do not call them.
 
 ```swift
 func installSplit(primary: UIViewController,
@@ -150,25 +146,11 @@ func installSplit(primary: UIViewController,
 }
 ```
 
-A range you can hold until the view-properties type is confirmed:
-
-```swift
-if #available(iOS 27.1, *) {
-    var range = UISplitArrangement.DimensionRange()
-    range.minimum = .absolute(240)
-    range.preferred = .fractional(0.4)
-    range.maximum = .fractional(0.6)
-    _ = range
-}
-```
-
 ### Overlay
 
 `UIOverlayArrangement` (Swift struct, iOS 27.1 beta): `init()` and `axes(_ axes: UIAxis) -> UIOverlayArrangement`.
 
 The type overview: an overlay keeps the primary view above the secondary in z-order (a transport over a video surface is the documented example). When the environment changes, including when a foldable device is folded, it can move from layered to side by side. `axes(_:)` restricts that.
-
-ObjC `UIOverlayArrangementViewProperties.edge` is `NSDirectionalRectEdge`. The same associated-type caveat applies: do not assume the Swift `ViewProperties` type in new code until the header confirms it (**unverified** concrete type).
 
 ```swift
 if #available(iOS 27.1, *) {
@@ -194,9 +176,8 @@ if #available(iOS 27.1, *) {
 | `UIBarButtonItem.axisBehavior` | 27.1 beta | `.automatic` (default; system infers axes from the item), `.horizontalOnly` (hidden if there is no horizontal bar), `.verticalPreferred` (both axes, prefers vertical when both bars exist) |
 
 ```swift
-// The override exists only in the iOS 27.1 SDK. A numeric `#if compiler`
-// cutoff was not published; confirm one before using it to hide this subclass
-// from older Xcode. See "Availability and compiler guards".
+// The override exists only in the iOS 27.1 SDK. Gate the subclass with
+// `#if IOS27_1_SDK`, not `#if compiler(>=6.4)`. See "Availability and compiler guards".
 final class PlayerController: UIViewController {
     @available(iOS 27.1, *)
     override var preferredVerticalBarBehavior: UIVerticalBarBehavior {
@@ -237,6 +218,8 @@ if #available(iOS 27.1, *) {
 
 Use `.automatic` unless the screen has a stable content priority.
 
+SwiftUI’s preferred vertical-bar edge is the environment value `toolbarVerticalEdge` (`HorizontalEdge?` on `EnvironmentValues`). Read it with `@Environment(\.toolbarVerticalEdge)`. It is not a view modifier. `toolbarVerticalBehavior(_:)` is the modifier that corresponds to `preferredVerticalBarBehavior`.
+
 **Correct UIKit API:** `UIView.LayoutRegion.bar(onEdge:extent:)` (iOS 27.1 beta), paired with `view.layoutGuide(for:)` or `view.edgeInsets(for:)`. Objective-C uses the different name `UIViewLayoutRegion.layoutRegionForBarOnEdge:extent:`; do not call `layoutRegionForBarOnEdge` on a Swift `UIViewController`.
 
 ```swift
@@ -258,7 +241,7 @@ There is no UIKit symbol named `onHingeChange` on the pages retrieved. The docum
 | `init(updateHandler: (UIHingeInteraction, UIHingeInteraction.Update) -> Void)` | Handler runs with the initial state and on later updates (hinge changes, or the interaction moves between hierarchies). The closure escapes |
 | `isEnabled: Bool` | Turns the interaction on or off |
 | `Update.hinge: UIHinge?` | Nil when the interaction leaves a hierarchy that provides hinge updates |
-| `UIHinge.angle: CGFloat` | Radians. Do not depend on a fixed rate or precision |
+| `UIHinge.angle: CGFloat` | Radians. There is no `hingeAngle` property. Do not depend on a fixed rate or precision |
 | `UIHinge.status` | `.closed`, `.partiallyOpen`, `.fullyOpen`, `.unknown`. Prefer this over `angle` when those states are enough |
 
 ```swift
@@ -341,19 +324,23 @@ func makeRoot(primary: UIViewController, secondary: UIViewController) -> UIViewC
 }
 ```
 
-The iOS 27.1 pages do not publish a compiler version. **Apple's Xcode 27 and Xcode 27.1 release notes both list Swift 6.4.** `#if compiler(>=6.4)` therefore **does not** distinguish their SDKs. Restrict new-symbol compilation to an Xcode 27.1 build environment or an explicit dedicated build target; use `#available` only for runtime branching. `#if canImport(UIKit)` does not exclude an older UIKit module that lacks these symbols. Prefer `#available` for runtime behavior, and add a compiler check only after you confirm the number:
+The iOS 27.1 pages do not publish a compiler version. **Apple's Xcode 27 and Xcode 27.1 release notes both list Swift 6.4.** `#if compiler(>=6.4)` therefore **does not** distinguish their SDKs: on Xcode 27 the branch is taken and the 27.1 symbols fail to compile. Gate them with a custom compilation condition, and use `#available` for the runtime check. `#if canImport(UIKit)` does not exclude an older UIKit module that lacks these symbols.
+
+Set `SWIFT_ACTIVE_COMPILATION_CONDITIONS` from an xcconfig, and only when the toolchain is Xcode 27.1 or later. `Demos/Config/IOS27_1.xcconfig` contains:
+
+```
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) IOS27_1_SDK
+```
+
+Assign that file as the configuration’s Configuration File. Do not also set `SWIFT_ACTIVE_COMPILATION_CONDITIONS` on the target, or the target value overrides the xcconfig. `$(inherited)` keeps conditions such as `DEBUG`.
 
 ```swift
-// UNVERIFIED cutoff — replace the version with the compiler that
-// ships the iOS 27.1 SDK before relying on this branch.
-#if compiler(>=99.0)
+#if IOS27_1_SDK
 if #available(iOS 27.1, *) {
     // symbols from this reference
 }
 #endif
 ```
-
-The `99.0` figure is a placeholder so the file does not invent a real cutoff.
 
 ## Migration from SwiftUI Duo code
 
@@ -373,12 +360,12 @@ The `99.0` figure is a placeholder so the file does not invent a real cutoff.
 | SwiftUI `View.onHingeChange(isEnabled:_:)` | Verified on Apple's `View` symbol page; takes old/new `DeviceHingeContext` |
 | `UIViewController.layoutRegionForBarOnEdge` | Not a documented Swift UIKit method; use `UIView.LayoutRegion.bar(onEdge:extent:)` and `UIView.layoutGuide(for:)` |
 | Property that sets `UIVerticalBarCompressionBehavior` | Verified: `UINavigationItem.verticalBarCompressionBehavior` |
-| Swift `ViewProperties` concrete type for split and overlay | Associated type only. ObjC property classes exist |
+| `UISplitArrangementViewProperties`, `setViewProperties` | Not on the retrieved pages. Do not call them |
 | Swift `ReservedRegion.identifier` | On the ObjC class. Absent from the Swift struct topics retrieved |
 | `UIWindowScene.Geometry.systemFrame` on iOS | Page listed Mac Catalyst |
 | Outer-display UIKit type | Not found |
 | UIKit `CameraCaptureAccessory` | No same-named type; verified `UISceneAccessory.cameraCapture(sceneConfiguration:)` with `registerSceneAccessory(_:)` |
-| `#if compiler` version for the 27.1 SDK | No unique cutoff: Xcode 27 and 27.1 both include Swift 6.4 |
+| `#if compiler(>=6.4)` as a 27.1 SDK test | Not valid. Xcode 27 and 27.1 both include Swift 6.4. Use `#if IOS27_1_SDK` |
 | `UISheetPresentationController.preferredPlacement` introduction version | Name is listed. Version not retrieved |
 
 ## Official pages
@@ -389,6 +376,8 @@ The `99.0` figure is a placeholder so the file does not invent a real cutoff.
 - [UITraitChangeObservable](https://developer.apple.com/documentation/uikit/uitraitchangeobservable-67e94)
 - [UIView.ReservedRegion](https://developer.apple.com/documentation/uikit/uiview/reservedregion)
 - [reservedRegions(kind:options:)](https://developer.apple.com/documentation/uikit/uiview/reservedregions(kind:options:))
+- [GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:)](https://developer.apple.com/documentation/swiftui/geometryproxy/reservedregions(kind:options:layoutdirectionbehavior:))
+- [toolbarVerticalEdge](https://developer.apple.com/documentation/swiftui/environmentvalues/toolbarverticaledge)
 - [UIArrangementViewController](https://developer.apple.com/documentation/uikit/uiarrangementviewcontroller)
 - [UISplitArrangement](https://developer.apple.com/documentation/uikit/uisplitarrangement-swift.struct)
 - [UIOverlayArrangement](https://developer.apple.com/documentation/uikit/uioverlayarrangement-swift.struct)
