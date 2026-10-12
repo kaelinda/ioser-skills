@@ -45,6 +45,20 @@ class TrueBranchTests(unittest.TestCase):
         self.assertIn("UIHingeInteraction()", branches[0])
         self.assertNotIn("skipped", branches[0])
 
+    def test_parenthesized_negation_and_word_boundary(self):
+        src = fixture("paren_negation.swift")
+        text = "\n".join(validate_repo.true_branches(src, "IOS27_1_SDK"))
+        self.assertIn("UIArrangementViewController()", text)
+        self.assertIn("let ok = 1", text)
+        self.assertNotIn("UIHingeInteraction()", text)
+        self.assertNotIn("UIOverlayArrangement()", text)
+        self.assertNotIn("UISplitArrangement()", text)
+        issues = validate_repo.ios27_availability_issues(src)
+        self.assertTrue(any("UIArrangementViewController" in issue for issue in issues), issues)
+        self.assertFalse(any("UIHingeInteraction" in issue for issue in issues), issues)
+        self.assertFalse(any("UIOverlayArrangement" in issue for issue in issues), issues)
+        self.assertFalse(any("UISplitArrangement" in issue for issue in issues), issues)
+
 
 class AvailabilityTests(unittest.TestCase):
     def issues(self, name):
@@ -110,6 +124,19 @@ class AvailabilityTests(unittest.TestCase):
         self.assertTrue(any("UIArrangementViewController" in issue for issue in issues), issues)
         self.assertFalse(any("DeviceHinge" in issue for issue in issues), issues)
 
+    def test_extended_symbols_need_coverage(self):
+        src = """
+#if IOS27_1_SDK
+host.updateArrangement(.automatic)
+_ = UISceneAccessory.cameraCapture(sceneConfiguration: config)
+let edge: UIVerticalBarEdge = .leading
+navigationItem.verticalBarCompressionBehavior = .prefersBarItems
+#endif
+"""
+        issues = validate_repo.ios27_availability_issues(src)
+        for symbol in ("updateArrangement", "UISceneAccessory", "UIVerticalBarEdge", "prefersBarItems"):
+            self.assertTrue(any(symbol in issue for issue in issues), (symbol, issues))
+
     def test_real_demo_sources_are_covered(self):
         fn = getattr(validate_repo, "ios27_availability_issues", None)
         if fn is None:
@@ -171,6 +198,81 @@ class XcconfigAttachmentTests(unittest.TestCase):
         self.assertIn("project", blob.lower())
         self.assertIn("$(inherited)", blob)
         self.assertIn("DEBUG", blob)
+
+    def test_project_debug_27_requires_debug_xcconfig(self):
+        pbxproj = fixture("target_level_ok.pbxproj").replace(
+            """		666666666666666666666666 /* Debug-27.1 */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 111111111111111111111111 /* Debug.xcconfig */;
+""",
+            """		666666666666666666666666 /* Debug-27.1 */ = {
+			isa = XCBuildConfiguration;
+""",
+            1,
+        )
+        yml = fixture("target_level_ok.project.yml").replace(
+            '  "Debug-27.1": Debug.xcconfig\n',
+            '  "Debug-27.1": Other.xcconfig\n',
+            1,
+        )
+        issues = validate_repo.xcconfig_attachment_issues(pbxproj, yml, "App")
+        blob = "\n".join(issues)
+        self.assertIn("Debug.xcconfig", blob)
+        self.assertIn("project-level", blob)
+        self.assertIn("project.yml", blob)
+        self.assertTrue(any("Debug-27.1" in issue and "Debug.xcconfig" in issue for issue in issues), issues)
+
+    def test_conditional_compilation_conditions_are_checked(self):
+        needle = (
+            '\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";\n'
+            '\t\t\t};\n'
+            '\t\t\tname = "Debug-27.1";'
+        )
+        pbxproj = fixture("target_level_ok.pbxproj")
+        index = pbxproj.rfind(needle)
+        self.assertNotEqual(index, -1)
+        pbxproj = pbxproj[:index] + (
+            '\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";\n'
+            '\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphonesimulator*] = DEBUG;\n'
+            '\t\t\t};\n'
+            '\t\t\tname = "Debug-27.1";'
+        ) + pbxproj[index + len(needle):]
+        yml = fixture("target_level_ok.project.yml").replace(
+            '          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"\n',
+            '          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"\n'
+            '          SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphonesimulator*]: DEBUG\n',
+            1,
+        )
+        issues = validate_repo.xcconfig_attachment_issues(pbxproj, yml, "App")
+        blob = "\n".join(issues)
+        self.assertIn("sdk=iphonesimulator*", blob)
+        self.assertIn("DEBUG", blob)
+        self.assertIn("$(inherited)", blob)
+        self.assertIn("project.yml", blob)
+
+    def test_sdk_xcconfig_keeps_inherited_debug(self):
+        fn = getattr(validate_repo, "xcconfig_flag_issues", None)
+        if fn is None:
+            self.fail("xcconfig_flag_issues is not implemented")
+        dropped = "SWIFT_ACTIVE_COMPILATION_CONDITIONS = IOS27_1_SDK\n"
+        debug_ok = "SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG\n"
+        ios_ok = "SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) IOS27_1_SDK\n"
+        debug_comment = (
+            "// DEBUG stays in the comment only\n"
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited)\n"
+        )
+        dropped_issues = fn(dropped, debug_ok)
+        self.assertTrue(any("$(inherited)" in issue and "IOS27_1_SDK" in issue for issue in dropped_issues), dropped_issues)
+        debug_issues = fn(ios_ok, debug_comment)
+        self.assertTrue(any("DEBUG" in issue for issue in debug_issues), debug_issues)
+        self.assertEqual(fn(ios_ok, debug_ok), [])
+        self.assertEqual(
+            fn(
+                (ROOT / "Demos/Config/IOS27_1.xcconfig").read_text(encoding="utf-8"),
+                (ROOT / "Demos/Config/Debug.xcconfig").read_text(encoding="utf-8"),
+            ),
+            [],
+        )
 
     def test_real_demo_projects_pass(self):
         fn = getattr(validate_repo, "xcconfig_attachment_issues", None)

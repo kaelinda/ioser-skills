@@ -41,12 +41,19 @@ IOS27_1_SYMBOLS = frozenset({
     "CameraCaptureAccessory",
     "LayoutRegion",
     "cameraCapture",
+    "updateArrangement",
+    "UISceneAccessory",
+    "UIVerticalBarEdge",
+    "prefersBarItems",
 })
 _DIRECTIVE = re.compile(r"^\s*#(elseif|endif|if|else)\b\s*(.*?)\s*$")
 _AVAILABILITY = re.compile(r"(?:@|#)available\s*")
 _IOS27_AVAILABLE = re.compile(r"\(\s*iOS\s+27\.1\b")
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _PBX_OBJECT = re.compile(r"([A-Fa-f0-9]{24}) /\* ([^*]*) \*/ = \{")
+_COND_ASSIGN = re.compile(
+    r'"?(SWIFT_ACTIVE_COMPILATION_CONDITIONS(?:\[[^\]]*\])?)"?\s*=\s*([^;]+);'
+)
 
 
 def load(path):
@@ -81,14 +88,25 @@ def _condition_kind(condition, flag):
     """Classify a condition against `flag` without evaluating Boolean algebra.
 
     A positive mention (`IOS27_1_SDK`, including `DEBUG || IOS27_1_SDK`) is
-    flag-true. A negated mention (`!IOS27_1_SDK`) is flag-false. Both in one
-    condition, or no mention, is other.
+    flag-true. A negated mention (`!IOS27_1_SDK` or `!(IOS27_1_SDK)`) is
+    flag-false. Both in one condition, or no mention, is other.
+
+    Parentheses that wrap only the flag are removed first, so `!(IOS27_1_SDK)`
+    is the same as `!IOS27_1_SDK`. The name must be a whole identifier:
+    `XIOS27_1_SDK` and `IOS27_1_SDKX` do not match. A larger expression such as
+    `!(IOS27_1_SDK && DEBUG)` or `!IOS27_1_SDK || DEBUG` is not evaluated.
     """
     text = re.sub(r"/\*.*?\*/", "", condition)
     text = re.sub(r"//.*", "", text)
+    wrapped = re.compile(rf"\(\s*{re.escape(flag)}\s*\)")
+    while True:
+        updated = wrapped.sub(flag, text)
+        if updated == text:
+            break
+        text = updated
     negated = False
     positive = False
-    for match in re.finditer(rf"{re.escape(flag)}\b", text):
+    for match in re.finditer(rf"\b{re.escape(flag)}\b", text):
         if re.search(r"!\s*$", text[:match.start()]):
             negated = True
         else:
@@ -339,8 +357,8 @@ def ios27_availability_issues(contents):
 
     Limitations, so this stays deterministic and is not a Swift parser:
     - Only line-leading `#if` / `#elseif` / `#else` / `#endif` are directives.
-    - Flag conditions are classified by mentioning `IOS27_1_SDK` or `!IOS27_1_SDK`.
-      `DEBUG && IOS27_1_SDK` is a true branch; mixed `flag && !flag` is not evaluated.
+    - Flag conditions use word boundaries. `!(IOS27_1_SDK)` is negation;
+      `XIOS27_1_SDK` is not the flag. Larger Boolean expressions are not evaluated.
     - Nested `#if` conditions that do not mention the flag contribute both arms.
       A declaration whose braces are split across those arms can confuse ranges.
     - `#available` covers an `if`/`while` body, or code after a `guard`'s else-brace.
@@ -514,6 +532,16 @@ def _is_sdk_xcconfig(value):
     return Path(_unquote(value)).name == "IOS27_1.xcconfig"
 
 
+def _is_debug_xcconfig(value):
+    return Path(_unquote(value)).name == "Debug.xcconfig"
+
+
+def _is_compilation_condition_key(key):
+    return key == "SWIFT_ACTIVE_COMPILATION_CONDITIONS" or key.startswith(
+        "SWIFT_ACTIVE_COMPILATION_CONDITIONS["
+    )
+
+
 def _parse_yaml_subset(text):
     """Indentation maps only. Enough for project.yml configFiles and settings."""
     root = {}
@@ -551,10 +579,10 @@ def _yaml_condition_issues(node, path, name, issues):
         return
     for key, value in node.items():
         here = f"{path}.{key}" if path else key
-        if key == "SWIFT_ACTIVE_COMPILATION_CONDITIONS":
+        if _is_compilation_condition_key(key):
             if not _is_inherited_only(value):
                 issues.append(
-                    f"{name} project.yml: {here} sets SWIFT_ACTIVE_COMPILATION_CONDITIONS "
+                    f"{name} project.yml: {here} sets {key} "
                     f"to {value!r}; use $(inherited) so the xcconfig is not overridden"
                 )
         else:
@@ -565,13 +593,18 @@ def _yaml_attachment_issues(text, name):
     document = _parse_yaml_subset(text)
     issues = []
     project_files = document.get("configFiles") or {}
-    if isinstance(project_files, dict):
-        for config, path in project_files.items():
-            if _is_sdk_xcconfig(path):
-                issues.append(
-                    f"{name} project.yml: project configFiles[{config}] attaches "
-                    "IOS27_1.xcconfig; attach it only to target-level Debug-27.1"
-                )
+    if not isinstance(project_files, dict):
+        project_files = {}
+    for config, path in project_files.items():
+        if _is_sdk_xcconfig(path):
+            issues.append(
+                f"{name} project.yml: project configFiles[{config}] attaches "
+                "IOS27_1.xcconfig; attach it only to target-level Debug-27.1"
+            )
+    if not _is_debug_xcconfig(project_files.get("Debug-27.1", "")):
+        issues.append(
+            f"{name} project.yml: project configFiles[Debug-27.1] must attach Debug.xcconfig"
+        )
     targets = document.get("targets") or {}
     if not isinstance(targets, dict) or not targets:
         issues.append(f"{name} project.yml: no targets to attach IOS27_1.xcconfig")
@@ -677,11 +710,13 @@ def _pbx_attachment_issues(text, name):
                 base = _xcconfig_name(objects[ref]["body"], objects[ref]["comment"])
             elif base_match.group(2):
                 base = Path(base_match.group(2).strip()).name
-        cond_match = re.search(r"SWIFT_ACTIVE_COMPILATION_CONDITIONS = ([^;]+);", body)
         configs[oid] = {
             "name": _config_name(body, obj["comment"]),
             "base": base,
-            "conditions": cond_match.group(1).strip() if cond_match else None,
+            "conditions": [
+                (match.group(1), match.group(2).strip())
+                for match in _COND_ASSIGN.finditer(body)
+            ],
         }
 
     owners = []
@@ -733,26 +768,88 @@ def _pbx_attachment_issues(text, name):
                 saw_debug = True
                 if config["base"] == "IOS27_1.xcconfig":
                     attached_debug = True
-            if config["conditions"] is not None and not _is_inherited_only(config["conditions"]):
+            for key, value in config["conditions"]:
+                if _is_inherited_only(value):
+                    continue
                 where = "project-level" if level == "project" else f"target {owner}"
                 issues.append(
-                    f"{name}: {where} {config_name} sets SWIFT_ACTIVE_COMPILATION_CONDITIONS "
-                    f"to {config['conditions']!r}; use $(inherited) so the xcconfig is not overridden"
+                    f"{name}: {where} {config_name} sets {key} "
+                    f"to {value!r}; use $(inherited) so the xcconfig is not overridden"
                 )
         if level == "target" and not (saw_debug and attached_debug):
             issues.append(f"{name}: target {owner} Debug-27.1 does not attach IOS27_1.xcconfig")
+        if level == "project":
+            debug_271 = [
+                configs[cid]
+                for cid in config_ids
+                if cid in configs and configs[cid]["name"] == "Debug-27.1"
+            ]
+            if not debug_271 or any(cfg["base"] != "Debug.xcconfig" for cfg in debug_271):
+                issues.append(f"{name}: project-level Debug-27.1 must attach Debug.xcconfig")
     return issues
 
 
 def xcconfig_attachment_issues(pbxproj, project_yml, name):
-    """Require IOS27_1.xcconfig on target Debug-27.1 only, and $(inherited) conditions.
+    """Require target-level IOS27_1.xcconfig and project-level Debug.xcconfig.
 
     project.yml `configFiles` and the generated project.pbxproj
-    `baseConfigurationReference` are both checked. A literal
-    SWIFT_ACTIVE_COMPILATION_CONDITIONS on a project or target configuration
-    overrides the xcconfig; `$(inherited)` does not. Unset is allowed.
+    `baseConfigurationReference` are both checked. Project-level Debug-27.1
+    must attach Debug.xcconfig. A literal SWIFT_ACTIVE_COMPILATION_CONDITIONS
+    on a project or target configuration, including a conditional key such as
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphonesimulator*], overrides the
+    xcconfig; `$(inherited)` does not. Unset is allowed.
     """
     return _pbx_attachment_issues(pbxproj, name) + _yaml_attachment_issues(project_yml, name)
+
+
+def _xcconfig_assignments(text):
+    rows = []
+    for raw in text.splitlines():
+        line = raw.split("//", 1)[0].strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        rows.append((key.strip().strip('"'), value.strip()))
+    return rows
+
+
+def _condition_assignments(text):
+    return [
+        (key, value)
+        for key, value in _xcconfig_assignments(text)
+        if _is_compilation_condition_key(key)
+    ]
+
+
+def xcconfig_flag_issues(ios_xcconfig, debug_xcconfig):
+    """Check the xcconfig assignment lines, not comments.
+
+    IOS27_1.xcconfig must set SWIFT_ACTIVE_COMPILATION_CONDITIONS to a value
+    that contains both $(inherited) and IOS27_1_SDK. `= IOS27_1_SDK` alone
+    drops DEBUG from the lower layer. Debug.xcconfig must include DEBUG.
+    Conditional keys are held to the same tokens.
+    """
+    issues = []
+
+    def tokens_of(value):
+        return _unquote(value).split()
+
+    ios_rows = _condition_assignments(ios_xcconfig)
+    if not ios_rows or any(
+        "$(inherited)" not in tokens_of(value) or "IOS27_1_SDK" not in tokens_of(value)
+        for _, value in ios_rows
+    ):
+        issues.append(
+            "IOS27_1.xcconfig must set SWIFT_ACTIVE_COMPILATION_CONDITIONS "
+            "to include both $(inherited) and IOS27_1_SDK; "
+            "a value without $(inherited) drops DEBUG"
+        )
+    debug_rows = _condition_assignments(debug_xcconfig)
+    if not debug_rows or any("DEBUG" not in tokens_of(value) for _, value in debug_rows):
+        issues.append(
+            "Debug.xcconfig must set SWIFT_ACTIVE_COMPILATION_CONDITIONS to include DEBUG"
+        )
+    return issues
 
 
 def main():
@@ -790,9 +887,11 @@ def main():
         check("UISplitArrangementViewProperties" not in contents, f"Unverified split view properties: {label}")
         check("setViewProperties" not in contents, f"Unverified setViewProperties: {label}")
     check(guard_count >= 7, "iOS 27.1 compile flag missing from demos")
-    xcconfig = load("Demos/Config/IOS27_1.xcconfig")
-    check("SWIFT_ACTIVE_COMPILATION_CONDITIONS" in xcconfig and "IOS27_1_SDK" in xcconfig,
-          "xcconfig must set SWIFT_ACTIVE_COMPILATION_CONDITIONS for IOS27_1_SDK")
+    for issue in xcconfig_flag_issues(
+        load("Demos/Config/IOS27_1.xcconfig"),
+        load("Demos/Config/Debug.xcconfig"),
+    ):
+        failures.append(issue)
 
     check(".onHingeChange" in load("Demos/SwiftUIDemo/SwiftUIDemo/Duo/SD4Hinge.swift"),
           "Missing SwiftUI hinge observer")
