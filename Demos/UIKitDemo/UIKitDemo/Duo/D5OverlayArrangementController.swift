@@ -36,7 +36,8 @@ final class OverlayArrangementController: StackPageController {
         host.updateArrangement(UIOverlayArrangement().axes([.horizontal, .vertical]), animated: false)
         addChild(host)
         host.view.translatesAutoresizingMaskIntoConstraints = false
-        host.view.heightAnchor.constraint(equalToConstant: 280).isActive = true
+        host.view.heightAnchor.constraint(equalTo: host.view.widthAnchor, multiplier: 0.6).isActive = true
+        host.view.heightAnchor.constraint(greaterThanOrEqualToConstant: 220).isActive = true
         stack.addArrangedSubview(host.view)
         host.didMove(toParent: self)
     }

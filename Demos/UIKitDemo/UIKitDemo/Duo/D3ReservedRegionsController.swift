@@ -2,13 +2,9 @@ import UIKit
 
 enum D3ReservedRegionsPage {
     static func make() -> UIViewController {
-        // SDK opt-in requires Xcode 27.1. See DuoCompilerGuard.
         #if IOSER_DUO_SDK_27_1
-        if #available(iOS 27.1, *) {
-            return ReservedRegionsController()
-        } else {
-            return RequiresXcode271Controller(page: "D3 Reserved regions", reason: .runtime)
-        }
+        if #available(iOS 27.1, *) { return ReservedRegionsController() }
+        return RequiresXcode271Controller(page: "D3 Reserved regions", reason: .runtime)
         #else
         return RequiresXcode271Controller(page: "D3 Reserved regions", reason: .sdk)
         #endif
@@ -18,7 +14,11 @@ enum D3ReservedRegionsPage {
 #if IOSER_DUO_SDK_27_1
 @available(iOS 27.1, *)
 final class ReservedRegionsController: StackPageController {
+    private let stage = UIView()
+    private let action = UIButton(type: .system)
     private let readout = UILabel()
+    private var leading: NSLayoutConstraint!
+    private var top: NSLayoutConstraint!
 
     init() { super.init(pageTitle: "D3 Reserved regions") }
 
@@ -27,9 +27,29 @@ final class ReservedRegionsController: StackPageController {
         cite(
             skill: "skills/uikit-iphone-duo/SKILL.md",
             rule: "Rule 3",
-            summary: "Query occlusion and division with reservedRegions(kind:options:). Keep controls outside each region’s frame."
+            summary: "Query occlusion and division regions and move custom controls out of the active reserved rectangles."
         )
-        body(DuoCompilerGuard.note)
+        body("The blue button picks an unobstructed corner of the stage. If no safe corner exists, it hides rather than overlap a camera or fold.")
+
+        stage.translatesAutoresizingMaskIntoConstraints = false
+        stage.backgroundColor = .secondarySystemBackground
+        stage.heightAnchor.constraint(equalToConstant: 168).isActive = true
+        stack.addArrangedSubview(stage)
+
+        action.setTitle("Safe action", for: .normal)
+        action.setTitleColor(.white, for: .normal)
+        action.backgroundColor = .systemBlue
+        action.layer.cornerRadius = 10
+        action.accessibilityIdentifier = "reservedSafeAction"
+        action.translatesAutoresizingMaskIntoConstraints = false
+        stage.addSubview(action)
+        leading = action.leadingAnchor.constraint(equalTo: stage.leadingAnchor, constant: 12)
+        top = action.topAnchor.constraint(equalTo: stage.topAnchor, constant: 12)
+        NSLayoutConstraint.activate([
+            leading, top,
+            action.widthAnchor.constraint(equalToConstant: 132),
+            action.heightAnchor.constraint(equalToConstant: 44)
+        ])
         readout.numberOfLines = 0
         readout.font = .preferredFont(forTextStyle: .callout)
         stack.addArrangedSubview(readout)
@@ -37,24 +57,34 @@ final class ReservedRegionsController: StackPageController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        guard stage.bounds.width >= 156, stage.bounds.height >= 80 else { return }
         let divisions = view.reservedRegions(kind: .division, options: .includeInactive)
-        let occlusions = view.reservedRegions(kind: .occlusion)
-        func describe(_ region: UIView.ReservedRegion) -> String {
-            let frame = region.frame
-            return String(
-                format: "active=%@ frame=(%.0f,%.0f %.0f×%.0f) margins included",
-                region.isActive ? "yes" : "no",
-                frame.origin.x, frame.origin.y, frame.width, frame.height
-            )
+        let occlusions = view.reservedRegions(kind: .occlusion, options: .includeInactive)
+        let active = (divisions + occlusions).filter { $0.isActive }
+        let blocked = active.map { stage.convert($0.frame, from: view) }
+        let width = stage.bounds.width
+        let height = stage.bounds.height
+        let choices: [(CGFloat, CGFloat)] = [
+            (12, 12), (width - 144, 12),
+            (12, height - 56), (width - 144, height - 56)
+        ]
+        let safe = choices.first { x, y in
+            let rect = CGRect(x: x, y: y, width: 132, height: 44)
+            return blocked.allSatisfy { !$0.intersects(rect) }
         }
-        let divisionLines = divisions.map(describe).joined(separator: "\n")
-        let occlusionLines = occlusions.map(describe).joined(separator: "\n")
-        readout.text = """
-        Division (\(divisions.count))
-        \(divisionLines.isEmpty ? "none" : divisionLines)
-        Occlusion (\(occlusions.count))
-        \(occlusionLines.isEmpty ? "none" : occlusionLines)
+
+        action.isHidden = safe == nil
+        if let (x, y) = safe {
+            if abs(leading.constant - x) > 0.5 { leading.constant = x }
+            if abs(top.constant - y) > 0.5 { top.constant = y }
+        }
+        let status = """
+        Division regions: \(divisions.count); occlusion regions: \(occlusions.count)
+        Active regions: \(active.count)
+        Action: \(safe == nil ? "hidden; no free corner" : "placed outside active regions")
+        Frames are converted from the controller view into the stage coordinates.
         """
+        if readout.text != status { readout.text = status }
     }
 }
 #endif

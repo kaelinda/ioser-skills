@@ -1,7 +1,7 @@
 import AVFoundation
 import UIKit
 
-/// D7. `AVCaptureDevice.RotationCoordinator` is iOS 17. This page does not start a capture session.
+/// D7. RotationCoordinator is iOS 17. Scene capture accessories are 27.1; no capture session is started.
 final class D7CameraRotationController: StackPageController {
     private let readout = UILabel()
 
@@ -12,9 +12,9 @@ final class D7CameraRotationController: StackPageController {
         cite(
             skill: "skills/uikit-iphone-duo/SKILL.md",
             rule: "SwiftUI mapping: CameraCaptureAccessory",
-            summary: "No UIKit CameraCaptureAccessory was found. This page shows AVCaptureDevice.RotationCoordinator, the documented iOS 17 helper for horizon-level preview and capture angles."
+            summary: "UIKit provides UISceneAccessory.cameraCapture(sceneConfiguration:) and UIViewController.registerSceneAccessory(_:) on iOS 27.1. AVCaptureDevice.RotationCoordinator is a separate iOS 17 helper."
         )
-        body("The coordinator is created with previewLayer: nil and the capture session is not started, so the page does not request camera permission.")
+        body("Apple documents UIKit camera-capture scene accessories. They require a scene configuration and an active capture session for system presentation. This page intentionally does not register an accessory or start a camera session; it only demonstrates the independent rotation coordinator without camera permission.")
         readout.numberOfLines = 0
         readout.font = .preferredFont(forTextStyle: .callout)
         stack.addArrangedSubview(readout)

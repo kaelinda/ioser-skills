@@ -27,7 +27,7 @@ final class VerticalBarMenuController: StackPageController {
             rule: "Rules 5, 6, and 7",
             summary: "Leave preferredVerticalBarBehavior on .automatic unless the whole screen should stay on horizontal bars. Read verticalBarEdge from traits. Set UIBarButtonItem.axisBehavior per item."
         )
-        body("UINavigationController forwards childForPreferredVerticalBarBehavior to the top child, so these screens do not override that property. UIVerticalBarCompressionBehavior exists, but no storing property was found, so this page does not assign one. layoutRegionForBarOnEdge was not on the UIViewController topics.")
+        body("UINavigationController forwards childForPreferredVerticalBarBehavior to the top child, so these screens do not override that property. Use UINavigationItem.verticalBarCompressionBehavior to choose nav/tab compression priority. For custom bars, UIView.LayoutRegion.bar(onEdge:extent:) with view.layoutGuide(for:) is the documented alternative to an invented view-controller method.")
         body(DuoCompilerGuard.note)
 
         addLink("Automatic bar") { VerticalBarScreenController(behavior: .automatic) }
@@ -70,6 +70,7 @@ final class VerticalBarScreenController: StackPageController {
         horizontal.axisBehavior = .horizontalOnly
         vertical.axisBehavior = .verticalPreferred
         navigationItem.rightBarButtonItems = [automatic, horizontal, vertical]
+        navigationItem.verticalBarCompressionBehavior = .prefersBarItems
 
         registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
             (self: Self, _: UITraitCollection) in

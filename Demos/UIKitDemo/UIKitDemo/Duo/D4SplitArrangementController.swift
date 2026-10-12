@@ -37,7 +37,7 @@ final class SplitArrangementController: StackPageController {
         range.minimum = .absolute(200)
         range.preferred = .fractional(0.4)
         range.maximum = .fractional(0.6)
-        body("Built, not applied: preferred fraction \(describe(range.preferred)).")
+        body("Range is a documented API, but view-properties bridging remains to be checked in the 27.1 SDK. Preferred fraction: \(describe(range.preferred)). Host height adjusts with width.")
 
         let primary = coloredController(.systemIndigo, title: "Primary")
         let secondary = coloredController(.systemOrange, title: "Secondary")
@@ -46,7 +46,8 @@ final class SplitArrangementController: StackPageController {
         host.updateArrangement(UISplitArrangement().axes(.horizontal), animated: false)
         addChild(host)
         host.view.translatesAutoresizingMaskIntoConstraints = false
-        host.view.heightAnchor.constraint(equalToConstant: 280).isActive = true
+        host.view.heightAnchor.constraint(equalTo: host.view.widthAnchor, multiplier: 0.6).isActive = true
+        host.view.heightAnchor.constraint(greaterThanOrEqualToConstant: 220).isActive = true
         stack.addArrangedSubview(host.view)
         host.didMove(toParent: self)
 
