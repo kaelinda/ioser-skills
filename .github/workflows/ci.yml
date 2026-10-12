@@ -57,3 +57,42 @@ jobs:
           else
             echo "::notice::No iOS 27.1 SDK on runner; Duo-only compilation skipped."
           fi
+
+
+  duo-sdk:
+    # GitHub's dedicated preview image tracks the newest Xcode 27 toolchain.
+    # Until iOS 27.1 rolls out, the new-API compilation is explicitly skipped.
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect newest Xcode / iOS SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+      - name: Build both demos using the Xcode 27 SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          for app in UIKitDemo SwiftUIDemo; do
+            xcodebuild -project "Demos/$app/$app.xcodeproj" -scheme "$app" \
+              -configuration Debug -sdk iphonesimulator \
+              -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "$RUNNER_TEMP/$app-xcode27" \
+              CODE_SIGNING_ALLOWED=NO build
+          done
+      - name: Compile new iOS 27.1 APIs with Xcode 27.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          if python3 -c 'import sys; v=tuple(map(int,sys.argv[1].split(".")[:2])); sys.exit(0 if v >= (27,1) else 1)' "$SDK"; then
+            for app in UIKitDemo SwiftUIDemo; do
+              xcodebuild -project "Demos/$app/$app.xcodeproj" -scheme "$app" \
+                -configuration Debug -sdk iphonesimulator \
+                -destination 'generic/platform=iOS Simulator' \
+                -derivedDataPath "$RUNNER_TEMP/$app-xcode271" \
+                CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS=-DIOSER_DUO_SDK_27_1 build
+            done
+          else
+            echo "::notice::Xcode 27 runner currently has iOS SDK $SDK; iOS 27.1-only compilation not tested."
+          fi
