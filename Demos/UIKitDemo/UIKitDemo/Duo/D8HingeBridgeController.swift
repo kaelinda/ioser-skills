@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// D8. Explanation plus a UIHostingController bridge.
-/// SwiftUI `onHingeChange` was not in the documentation index retrieved on 11 October 2026, so the hosted view does not call it.
+/// SwiftUI View.onHingeChange is documented for iOS 27.1. UIKit uses UIHingeInteraction.
 final class D8HingeBridgeController: StackPageController {
     private let hingeStatus = UILabel()
 
@@ -15,8 +15,8 @@ final class D8HingeBridgeController: StackPageController {
             rule: "Rule 8",
             summary: "There is no UIKit method named onHingeChange. The documented observer is UIHingeInteraction. Layout still uses size and reserved regions, not the hinge angle."
         )
-        heading("Unverified: SwiftUI onHingeChange")
-        body("Paths under SwiftUI for onHingeChange, and the SwiftUI reference index, did not list that modifier. This page hosts a SwiftUI view with UIHostingController and deliberately does not invent the call.")
+        heading("Official SwiftUI and UIKit hinge observers")
+        body("Apple documents View.onHingeChange(isEnabled:_:) in SwiftUI and UIHingeInteraction in UIKit. This hosted SwiftUI explanation uses no new SDK symbol; the real SwiftUI observer is demonstrated in S-D4.")
 
         let host = UIHostingController(rootView: HingeBridgeExplanation())
         addChild(host)
@@ -32,8 +32,8 @@ final class D8HingeBridgeController: StackPageController {
     }
 
     private func installHingeObserver() {
-        // TODO: compiler(>=6.4) is an unconfirmed threshold. See DuoCompilerGuard.
-        #if compiler(>=6.4)
+        // Explicit SDK opt-in; see DuoCompilerGuard.
+        #if IOSER_DUO_SDK_27_1
         if #available(iOS 27.1, *) {
             hingeStatus.text = "Waiting for UIHingeInteraction."
             let interaction = UIHingeInteraction { [weak self] _, update in
@@ -45,14 +45,14 @@ final class D8HingeBridgeController: StackPageController {
             }
             view.addInteraction(interaction)
         } else {
-            hingeStatus.text = "Requires Xcode 27.1"
+            hingeStatus.text = "Requires iOS 27.1 runtime"
         }
         #else
         hingeStatus.text = "Requires Xcode 27.1\n\(DuoCompilerGuard.note)"
         #endif
     }
 
-    #if compiler(>=6.4)
+    #if IOSER_DUO_SDK_27_1
     @available(iOS 27.1, *)
     private func statusName(_ status: UIHinge.Status) -> String {
         switch status {
@@ -71,9 +71,9 @@ private struct HingeBridgeExplanation: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("UIHostingController")
                 .font(.headline)
-            Text("This SwiftUI view is the bridge target. onHingeChange is unverified, so it is not attached.")
+            Text("The SwiftUI onHingeChange modifier is official in iOS 27.1. S-D4 demonstrates the real modifier; this UIKit page observes UIHingeInteraction.")
                 .font(.body)
-            Text("Unverified API")
+            Text("Framework-specific observers")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

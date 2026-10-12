@@ -28,14 +28,16 @@ struct DemoPage<Content: View>: View {
 }
 
 struct RequiresXcode271View: View {
+    enum Reason { case sdk, runtime }
     let page: String
+    var reason: Reason = .sdk
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(page).font(.headline)
-            Text("Requires Xcode 27.1")
+            Text(reason == .sdk ? "Requires Xcode 27.1 SDK + opt-in" : "Requires iOS 27.1 runtime")
                 .font(.title3)
-            Text(DuoCompilerGuardNote.text)
+            Text(reason == .sdk ? DuoCompilerGuardNote.text : "This build contains the APIs, but the device runs an older iOS version.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -44,6 +46,6 @@ struct RequiresXcode271View: View {
 }
 
 enum DuoCompilerGuardNote {
-    /// TODO: 6.4 is not confirmed by Apple documentation. See the matching note in UIKitDemo.
-    static let text = "TODO: #if compiler(>=6.4) is an unconfirmed threshold. It is not published on the iOS 27.1 symbol pages. canImport(SwiftUI) cannot tell those symbols apart from older SwiftUI."
+    /// Only enable with Xcode 27.1 SDK.
+    static let text = "Enable -DIOSER_DUO_SDK_27_1 with Xcode 27.1. Swift 6.4 is shared by Xcode 27 and 27.1."
 }

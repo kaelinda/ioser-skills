@@ -9,21 +9,21 @@ struct SD5VerticalToolbar: View {
             rule: "Rules 5, 6, and 7",
             summary: "toolbarVerticalBehavior(.automatic) matches preferredVerticalBarBehavior. axisBehavior on a toolbar item matches UIBarButtonItem.axisBehavior. toolbarVerticalEdge is the preferred edge."
         ) {
-            // TODO: compiler(>=6.4) is an unconfirmed threshold. See DuoCompilerGuardNote.
-            #if compiler(>=6.4)
+            // Explicit SDK opt-in; see DuoCompilerGuardNote.
+            #if IOSER_DUO_SDK_27_1
             if #available(iOS 27.1, *) {
                 VerticalToolbarSample()
             } else {
-                RequiresXcode271View(page: "S-D5 Vertical toolbar")
+                RequiresXcode271View(page: "S-D5 Vertical toolbar", reason: .runtime)
             }
             #else
-            RequiresXcode271View(page: "S-D5 Vertical toolbar")
+            RequiresXcode271View(page: "S-D5 Vertical toolbar", reason: .sdk)
             #endif
         }
     }
 }
 
-#if compiler(>=6.4)
+#if IOSER_DUO_SDK_27_1
 @available(iOS 27.1, *)
 private struct VerticalToolbarSample: View {
     @Environment(\.toolbarVerticalEdge) private var edge

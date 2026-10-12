@@ -1,23 +1,47 @@
 import SwiftUI
 
-/// S-D4. `onHingeChange` was not in the SwiftUI documentation retrieved on 11 October 2026.
-/// The page is marked unverified and does not call an invented modifier.
+/// S-D4. Uses Apple's View.onHingeChange(isEnabled:_:) in the iOS 27.1 SDK.
 struct SD4Hinge: View {
     var body: some View {
         DemoPage(
             title: "S-D4 Hinge",
             skill: "skills/uikit-iphone-duo/SKILL.md",
             rule: "Rule 8",
-            summary: "UIKit’s documented observer is UIHingeInteraction. This SwiftUI page does not call onHingeChange because that modifier was not found."
+            summary: "SwiftUI uses onHingeChange with DeviceHingeContext; UIKit uses UIHingeInteraction. Neither determines the number of columns."
         ) {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Unverified API")
-                    .font(.headline)
-                Text("Tried SwiftUI paths for onHingeChange and the SwiftUI symbol index. None listed the modifier, so this demo does not invent a signature. The UIKit demo D8 hosts a SwiftUI view with UIHostingController and uses UIHingeInteraction when the iOS 27.1 SDK is compiled in.")
-                Text("Layout should keep using size class and reserved regions. A hinge angle, once an API is confirmed, is for physical interaction only.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            #if IOSER_DUO_SDK_27_1
+            if #available(iOS 27.1, *) {
+                SwiftUIHingeReadout()
+            } else {
+                RequiresXcode271View(page: "S-D4 Hinge", reason: .runtime)
             }
+            #else
+            RequiresXcode271View(page: "S-D4 Hinge", reason: .sdk)
+            #endif
         }
     }
 }
+
+#if IOSER_DUO_SDK_27_1
+@available(iOS 27.1, *)
+private struct SwiftUIHingeReadout: View {
+    @State private var hinge: DeviceHinge?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let hinge {
+                Text("Angle: \(hinge.angle.degrees, specifier: "%.1f")°")
+                Text("Status: \(String(describing: hinge.status))")
+            } else {
+                ContentUnavailableView("Hinge unavailable", systemImage: "rectangle.split.2x1")
+            }
+            Text("Hinge data is for physical interaction. Layout still uses geometry, size classes and reserved regions.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .onHingeChange { _, newContext in
+            hinge = newContext.hinge
+        }
+    }
+}
+#endif

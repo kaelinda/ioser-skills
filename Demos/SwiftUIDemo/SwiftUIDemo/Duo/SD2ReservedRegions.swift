@@ -9,21 +9,21 @@ struct SD2ReservedRegions: View {
             rule: "Rule 3",
             summary: "GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:) is the documented SwiftUI query. A view modifier named reservedRegions was not on the pages retrieved."
         ) {
-            // TODO: compiler(>=6.4) is an unconfirmed threshold. See DuoCompilerGuardNote.
-            #if compiler(>=6.4)
+            // Explicit SDK opt-in; see DuoCompilerGuardNote.
+            #if IOSER_DUO_SDK_27_1
             if #available(iOS 27.1, *) {
                 ReservedRegionProbe()
             } else {
-                RequiresXcode271View(page: "S-D2 Reserved regions")
+                RequiresXcode271View(page: "S-D2 Reserved regions", reason: .runtime)
             }
             #else
-            RequiresXcode271View(page: "S-D2 Reserved regions")
+            RequiresXcode271View(page: "S-D2 Reserved regions", reason: .sdk)
             #endif
         }
     }
 }
 
-#if compiler(>=6.4)
+#if IOSER_DUO_SDK_27_1
 @available(iOS 27.1, *)
 private struct ReservedRegionProbe: View {
     var body: some View {
@@ -36,11 +36,11 @@ private struct ReservedRegionProbe: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     Text("Division \(divisions.count)")
-                    ForEach(Array(divisions.enumerated()), id: \.offset) { _, region in
+                    ForEach(divisions, id: \.id) { region in
                         Text(line(region))
                     }
                     Text("Occlusion \(occlusions.count)")
-                    ForEach(Array(occlusions.enumerated()), id: \.offset) { _, region in
+                    ForEach(occlusions, id: \.id) { region in
                         Text(line(region))
                     }
                     if divisions.isEmpty && occlusions.isEmpty {
