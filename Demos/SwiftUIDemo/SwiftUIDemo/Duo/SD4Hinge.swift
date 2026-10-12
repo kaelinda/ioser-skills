@@ -7,9 +7,9 @@ struct SD4Hinge: View {
             title: "S-D4 Hinge",
             skill: "skills/uikit-iphone-duo/SKILL.md",
             rule: "Rule 8",
-            summary: "SwiftUI uses onHingeChange with DeviceHingeContext; UIKit uses UIHingeInteraction. Neither determines the number of columns."
+            summary: "SwiftUI uses onHingeChange and DeviceHinge.angle (an Angle). UIKit reads UIHinge.angle in radians. There is no hingeAngle property. Neither angle chooses the number of columns."
         ) {
-            #if IOSER_DUO_SDK_27_1
+            #if IOS27_1_SDK
             if #available(iOS 27.1, *) {
                 SwiftUIHingeReadout()
             } else {
@@ -22,9 +22,11 @@ struct SD4Hinge: View {
     }
 }
 
-#if IOSER_DUO_SDK_27_1
+#if IOS27_1_SDK
 @available(iOS 27.1, *)
 private struct SwiftUIHingeReadout: View {
+    // DeviceHinge.angle is SwiftUI.Angle. DeviceHingeContext.hinge is DeviceHinge?.
+    // UIKit UIHinge.angle is a CGFloat in radians.
     @State private var hinge: DeviceHinge?
 
     var body: some View {

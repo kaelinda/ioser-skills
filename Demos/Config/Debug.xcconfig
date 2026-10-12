@@ -1,0 +1,8 @@
+// Project-level configuration file for Debug and Debug-27.1.
+//
+// This file is the project's base Configuration File. It is the lower
+// layer. The project build setting for SWIFT_ACTIVE_COMPILATION_CONDITIONS
+// must stay $(inherited). A literal DEBUG in the project editor replaces
+// this file.
+//
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG

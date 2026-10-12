@@ -33,7 +33,7 @@ final class D8HingeBridgeController: StackPageController {
 
     private func installHingeObserver() {
         // Explicit SDK opt-in; see DuoCompilerGuard.
-        #if IOSER_DUO_SDK_27_1
+        #if IOS27_1_SDK
         if #available(iOS 27.1, *) {
             hingeStatus.text = "Waiting for UIHingeInteraction."
             let interaction = UIHingeInteraction { [weak self] _, update in
@@ -41,7 +41,7 @@ final class D8HingeBridgeController: StackPageController {
                     self?.hingeStatus.text = "Hinge update is nil."
                     return
                 }
-                self?.hingeStatus.text = "status \(self?.statusName(hinge.status) ?? "")\nangle (radians) \(hinge.angle)"
+                self?.hingeStatus.text = "status \(self?.statusName(hinge.status) ?? "")\nUIHinge.angle (radians) \(hinge.angle)"
             }
             view.addInteraction(interaction)
         } else {
@@ -52,7 +52,7 @@ final class D8HingeBridgeController: StackPageController {
         #endif
     }
 
-    #if IOSER_DUO_SDK_27_1
+    #if IOS27_1_SDK
     @available(iOS 27.1, *)
     private func statusName(_ status: UIHinge.Status) -> String {
         switch status {

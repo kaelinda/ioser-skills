@@ -1,16 +1,17 @@
 import SwiftUI
 
-/// S-D5. `toolbarVerticalBehavior`, `ToolbarContent.axisBehavior`, and `toolbarVerticalEdge` are iOS 27.1 beta.
+/// S-D5. `toolbarVerticalBehavior` and `ToolbarContent.axisBehavior` are modifiers.
+/// `toolbarVerticalEdge` is an `EnvironmentValues` value (`HorizontalEdge?`), not a view modifier.
 struct SD5VerticalToolbar: View {
     var body: some View {
         DemoPage(
             title: "S-D5 Vertical toolbar",
             skill: "skills/uikit-iphone-duo/SKILL.md",
             rule: "Rules 5, 6, and 7",
-            summary: "toolbarVerticalBehavior(.automatic) matches preferredVerticalBarBehavior. axisBehavior on a toolbar item matches UIBarButtonItem.axisBehavior. toolbarVerticalEdge is the preferred edge."
+            summary: "toolbarVerticalBehavior(.automatic) matches preferredVerticalBarBehavior. axisBehavior on a toolbar item matches UIBarButtonItem.axisBehavior. toolbarVerticalEdge is an EnvironmentValue (HorizontalEdge?), not a view modifier."
         ) {
             // Explicit SDK opt-in; see DuoCompilerGuardNote.
-            #if IOSER_DUO_SDK_27_1
+            #if IOS27_1_SDK
             if #available(iOS 27.1, *) {
                 VerticalToolbarSample()
             } else {
@@ -23,7 +24,7 @@ struct SD5VerticalToolbar: View {
     }
 }
 
-#if IOSER_DUO_SDK_27_1
+#if IOS27_1_SDK
 @available(iOS 27.1, *)
 private struct VerticalToolbarSample: View {
     @Environment(\.toolbarVerticalEdge) private var edge

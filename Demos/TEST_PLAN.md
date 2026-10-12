@@ -4,7 +4,7 @@ CI checks exact Skill/mirror equality, metadata, SDK guards and compilation sett
 
 ## Manual testing with Xcode 27.1 + Device Hub
 
-- [ ] Build both projects with and without OTHER_SWIFT_FLAGS=-DIOSER_DUO_SDK_27_1; verify runtime and SDK-required placeholders give distinct messages.
+- [ ] Build both projects as `Debug` and as `Debug-27.1` (target xcconfig appends `IOS27_1_SDK` onto `DEBUG`); verify runtime and SDK-required placeholders give distinct messages.
 - [ ] Use the iPhone Duo Simulator and Device Hub to test closed/outer screen, open/inner screen, partial fold, continuous resizing and orientation changes.
 - [ ] Verify UIKit D3 and SwiftUI S-D2 read division/occlusion regions; no tappable content is covered by an active region.
 - [ ] Verify UIKit D4/D5 and SwiftUI S-D3 split/overlay rearrange with available size.

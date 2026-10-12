@@ -47,5 +47,5 @@ struct RequiresXcode271View: View {
 
 enum DuoCompilerGuardNote {
     /// Only enable with Xcode 27.1 SDK.
-    static let text = "Enable -DIOSER_DUO_SDK_27_1 with Xcode 27.1. Swift 6.4 is shared by Xcode 27 and 27.1."
+    static let text = "Use the Debug-27.1 scheme on Xcode 27.1. Its target xcconfig appends IOS27_1_SDK to DEBUG. Swift 6.4 is shared by Xcode 27 and 27.1."
 }

@@ -37,6 +37,8 @@
 		5BFD518269E3BC7B1B2897B8 /* DemoChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoChrome.swift; sourceTree = "<group>"; };
 		6983322E29075DB5758F8F44 /* SwiftUIDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUIDemoApp.swift; sourceTree = "<group>"; };
 		DD231CF403AB19E331068B04 /* SwiftUIDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftUIDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B11DE7000000000000000001 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = ../Config/Debug.xcconfig; sourceTree = "<group>"; };
+		B11DE7000000000000000002 /* IOS27_1.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = IOS27_1.xcconfig; path = ../Config/IOS27_1.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -105,6 +107,8 @@
 		CFE5FD856E8BC0C515092085 = {
 			isa = PBXGroup;
 			children = (
+				B11DE7000000000000000001 /* Debug.xcconfig */,
+				B11DE7000000000000000002 /* IOS27_1.xcconfig */,
 				60EEC1DEE7B3E722E0DABB64 /* SwiftUIDemo */,
 				1D22C6F3237B7E5A04C28D12 /* Products */,
 			);
@@ -198,6 +202,7 @@
 /* Begin XCBuildConfiguration section */
 		690DE76D07C206F55E12395D /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = B11DE7000000000000000001 /* Debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -206,12 +211,30 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		B11DE7000000000000000003 /* Debug-27.1 */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B11DE7000000000000000001 /* Debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = "Debug-27.1";
 		};
 		C2612D636CDEA22D5A1B9FE9 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -265,6 +288,26 @@
 			};
 			name = Release;
 		};
+		B11DE7000000000000000004 /* Debug-27.1 */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B11DE7000000000000000002 /* IOS27_1.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.kaelinda.ioser.SwiftUIDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			};
+			name = "Debug-27.1";
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -272,6 +315,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				690DE76D07C206F55E12395D /* Debug */,
+				B11DE7000000000000000003 /* Debug-27.1 */,
 				C2612D636CDEA22D5A1B9FE9 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -281,6 +325,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				1A20C37519B358E88AE15481 /* Debug */,
+				B11DE7000000000000000004 /* Debug-27.1 */,
 				22B402170119DB7C4BC4F745 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;

@@ -3,7 +3,7 @@ import UIKit
 enum D5OverlayArrangementPage {
     static func make() -> UIViewController {
         // SDK opt-in requires Xcode 27.1. See DuoCompilerGuard.
-        #if IOSER_DUO_SDK_27_1
+        #if IOS27_1_SDK
         if #available(iOS 27.1, *) {
             return OverlayArrangementController()
         } else {
@@ -15,7 +15,7 @@ enum D5OverlayArrangementPage {
     }
 }
 
-#if IOSER_DUO_SDK_27_1
+#if IOS27_1_SDK
 @available(iOS 27.1, *)
 final class OverlayArrangementController: StackPageController {
     init() { super.init(pageTitle: "D5 Overlay arrangement") }
@@ -27,7 +27,6 @@ final class OverlayArrangementController: StackPageController {
             rule: "Rule 4",
             summary: "UIOverlayArrangement layers primary over secondary and can move side by side when a foldable device folds. axes(_:) limits that."
         )
-        body("UIOverlayArrangementViewProperties.edge is documented on the Objective-C class as NSDirectionalRectEdge. The Swift ViewProperties typealias was not confirmed, so this page does not set it.")
         body(DuoCompilerGuard.note)
 
         let host = UIArrangementViewController()

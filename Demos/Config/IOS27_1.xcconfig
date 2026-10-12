@@ -1,0 +1,23 @@
+// Target-level configuration file for the Debug-27.1 configuration only.
+//
+// Xcode 27 and Xcode 27.1 both ship Swift 6.4, so `#if compiler(>=6.4)`
+// cannot select the iOS 27.1 SDK. Gate those symbols with `#if IOS27_1_SDK`.
+//
+// Attachment level: the app target, configuration Debug-27.1.
+// A target xcconfig is applied above the project build settings, so a
+// project-level DEBUG does not replace this file. $(inherited) keeps DEBUG
+// from Demos/Config/Debug.xcconfig (the project-level file).
+//
+// The target build setting for SWIFT_ACTIVE_COMPILATION_CONDITIONS must
+// stay $(inherited) or unset. A literal value on the target overrides this
+// file and drops IOS27_1_SDK.
+//
+// Do not assign this file to the Debug configuration, and do not build
+// Debug-27.1 with Xcode 27.0.
+//
+//   xcodebuild -project Demos/UIKitDemo/UIKitDemo.xcodeproj -scheme UIKitDemo-27.1 \
+//     -configuration Debug-27.1 -sdk iphonesimulator \
+//     -destination 'generic/platform=iOS Simulator' \
+//     CODE_SIGNING_ALLOWED=NO build
+//
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) IOS27_1_SDK

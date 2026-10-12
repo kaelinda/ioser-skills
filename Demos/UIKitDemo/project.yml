@@ -1,21 +1,64 @@
+# Compilation conditions come from xcconfig files, not from a literal
+# SWIFT_ACTIVE_COMPILATION_CONDITIONS in this spec.
+#
+# Project level: Debug.xcconfig is the base file for Debug and Debug-27.1.
+# It sets DEBUG. The project build setting is $(inherited), so it does not
+# replace that file. A literal DEBUG here would override a project xcconfig.
+#
+# Target level: IOS27_1.xcconfig is the base file for Debug-27.1 only.
+# A target xcconfig sits above the project build setting. It appends
+# IOS27_1_SDK with $(inherited), so the resolved value is DEBUG IOS27_1_SDK.
+# The target setting stays $(inherited); a literal on the target would
+# override the file. Xcode 27 and 27.1 both ship Swift 6.4, so do not build
+# Debug-27.1 with Xcode 27.0.
 name: UIKitDemo
 options:
   bundleIdPrefix: dev.kaelinda.ioser
   deploymentTarget:
     iOS: "18.0"
+configs:
+  Debug: debug
+  Release: release
+  "Debug-27.1": debug
+configFiles:
+  Debug: ../Config/Debug.xcconfig
+  "Debug-27.1": ../Config/Debug.xcconfig
 settings:
   SWIFT_VERSION: "5.0"
   TARGETED_DEVICE_FAMILY: "1,2"
   MARKETING_VERSION: "1.0"
   CURRENT_PROJECT_VERSION: "1"
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
+    "Debug-27.1":
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
 targets:
   UIKitDemo:
     type: application
     platform: iOS
     sources:
       - path: UIKitDemo
+    configFiles:
+      "Debug-27.1": ../Config/IOS27_1.xcconfig
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: dev.kaelinda.ioser.UIKitDemo
       INFOPLIST_FILE: Info.plist
       GENERATE_INFOPLIST_FILE: NO
       CODE_SIGN_STYLE: Automatic
+      configs:
+        "Debug-27.1":
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
+schemes:
+  UIKitDemo:
+    build:
+      targets:
+        UIKitDemo: all
+    run:
+      config: Debug
+  UIKitDemo-27.1:
+    build:
+      targets:
+        UIKitDemo: all
+    run:
+      config: "Debug-27.1"
