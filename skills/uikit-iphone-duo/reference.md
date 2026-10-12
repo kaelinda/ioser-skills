@@ -1,6 +1,6 @@
 # UIKit iPhone Duo reference
 
-Checked against Apple’s UIKit documentation (JSON symbol pages) on 11 October 2026. The iOS version is `introducedAt` from those pages. **Beta** means the iOS platform entry was marked beta. Samples are original.
+Checked against Apple’s UIKit documentation (JSON symbol pages) on 11 October 2026. The iOS version is `introducedAt` from those pages. Corrections below were cross-checked against Apple's current symbol pages and Xcode release notes on 12 October 2026. **Beta** means the iOS platform entry was marked beta. Samples are original.
 
 iOS 27.1 types in this file are beta. Ship them behind `#available(iOS 27.1, *)`.
 
@@ -77,7 +77,7 @@ func reservedRegions(kind: UIView.ReservedRegion.Kind,
 | `Kind.division`, `Kind.occlusion` | The two documented kinds |
 | `QueryOptions.includeInactive` | Asks the query to include inactive regions. The default parameter is `[]` |
 
-The type overview says the query returns regions that intersect the view whether or not they are currently active. `includeInactive` is also a documented option. If you depend on the default excluding inactive regions, confirm the header in the iOS 27.1 SDK. The ObjC class `UIViewReservedRegion` has an `identifier` (`UIViewReservedRegionIdentifier`). The Swift struct’s topic list retrieved here did not include `identifier` (**unverified** on the Swift overlay).
+The type overview says the query returns regions that intersect the view whether or not they are currently active. `includeInactive` is also a documented option. If you depend on the default excluding inactive regions, confirm the header in the iOS 27.1 SDK. The ObjC class `UIViewReservedRegion` has an `identifier` (`UIViewReservedRegionIdentifier`). The Swift `UIView.ReservedRegion` is documented as `Identifiable` but the exact Swift identifier member is absent from its topic list retrieved here; confirm its declaration in the shipping SDK before referring to a member by name.
 
 ```swift
 func avoidFoldAndCamera(in view: UIView) {
@@ -227,9 +227,25 @@ final class PlayerController: UIViewController {
 
 Returning `.disabled` from a playback controller matches the documented example (full-screen video with toolbar controls). Do not change it when playback pauses.
 
-`UIVerticalBarCompressionBehavior` (iOS 27.1 beta) describes which bars stay visible when several bars share a tight space. Cases: `.automatic`, `.prefersBarItems` (keep bar items), `.prefersTabBar` (keep the tab bar). **Unverified:** no property that stores this enum was found on `UIViewController`, `UITabBarController`, or `UINavigationController` pages retrieved. Do not invent `verticalBarCompressionBehavior` as a property name until the header shows it.
+`UIVerticalBarCompressionBehavior` (iOS 27.1 beta) describes priority when navigation/toolbar items and tab items share a compact vertical bar. Cases: `.automatic`, `.prefersBarItems`, `.prefersTabBar`. The documented owner is **`UINavigationItem.verticalBarCompressionBehavior`** (not `UIViewController` or `UINavigationController`). For example, when the new SDK is available:
 
-**Not found:** `layoutRegionForBarOnEdge` was not on the `UIViewController` symbol list retrieved. Do not call it.
+```swift
+if #available(iOS 27.1, *) {
+    navigationItem.verticalBarCompressionBehavior = .prefersBarItems
+}
+```
+
+Use `.automatic` unless the screen has a stable content priority.
+
+**Correct UIKit API:** `UIView.LayoutRegion.bar(onEdge:extent:)` (iOS 27.1 beta), paired with `view.layoutGuide(for:)` or `view.edgeInsets(for:)`. Objective-C uses the different name `UIViewLayoutRegion.layoutRegionForBarOnEdge:extent:`; do not call `layoutRegionForBarOnEdge` on a Swift `UIViewController`.
+
+```swift
+if #available(iOS 27.1, *) {
+    let region = UIView.LayoutRegion.bar(onEdge: NSDirectionalRectEdge.leading, extent: 60)
+    let guide = view.layoutGuide(for: region)
+    _ = guide
+}
+```
 
 To hide bars on one screen without changing the vertical-bar configuration, the `preferredVerticalBarBehavior` discussion says to use the visibility APIs instead.
 
@@ -272,11 +288,29 @@ final class HingeMonitor: UIViewController {
 }
 ```
 
-### Gap: SwiftUI `onHingeChange`
+### SwiftUI `onHingeChange` (verified)
 
-Documentation paths tried for a SwiftUI `onHingeChange` modifier and an `EnvironmentValues` hinge value returned 404, so this skill does **not** confirm that modifier. Community write-ups use the name. The verified UIKit counterpart for observing hinge state is `UIHingeInteraction` / `UIHinge`, not a method of the same name.
+Apple documents `View.onHingeChange(isEnabled:_:)`, with an escaping `(DeviceHingeContext, DeviceHingeContext) -> Void` callback. `DeviceHingeContext.hinge` is an optional `DeviceHinge`; its `angle` is a **SwiftUI `Angle`**, whereas UIKit `UIHinge.angle` is a `CGFloat` in radians. These types must not be mixed.
 
-`CameraCaptureAccessory` is a SwiftUI `SceneAccessoryContent` (initializer pages exist). `uikit/cameracaptureaccessory` returned 404. No UIKit stand-in is documented here.
+```swift
+@available(iOS 27.1, *)
+struct HingeReadout: View {
+    @State private var hinge: DeviceHinge?
+
+    var body: some View {
+        Text(hinge.map { "Angle: \($0.angle.degrees)°" } ?? "Hinge unavailable")
+            .onHingeChange { _, newContext in
+                hinge = newContext.hinge
+            }
+    }
+}
+```
+
+This sample requires `import SwiftUI` and an **Xcode 27.1 SDK**; runtime availability alone does not make it compile in an older SDK.
+
+### Camera capture scene accessories (UIKit counterpart)
+
+The SwiftUI `CameraCaptureAccessory` is a `SceneAccessoryContent`; the UIKit equivalent capability is **`UISceneAccessory.cameraCapture(sceneConfiguration:)`** plus `UIViewController.registerSceneAccessory(_:)` (iOS 27.1 beta). Provide a `UISceneConfiguration` with a scene delegate, register it on the presenting controller, and use its registration to unregister when appropriate. Presentation is controlled by the system while the app is foregrounded and capture is active. The UIKit *type* is not named `CameraCaptureAccessory`. A camera rotation coordinator is a separate concern, **not** a substitute for a capture accessory.
 
 ## Sheets
 
@@ -307,7 +341,7 @@ func makeRoot(primary: UIViewController, secondary: UIViewController) -> UIViewC
 }
 ```
 
-The iOS 27.1 pages do not publish a compiler version. `#if compiler(>=6.x)` cutoffs copied from blog posts are **unverified** until they match the Xcode that contains this SDK. `#if canImport(UIKit)` does not exclude an older UIKit module that lacks these symbols. Prefer `#available` for runtime behavior, and add a compiler check only after you confirm the number:
+The iOS 27.1 pages do not publish a compiler version. **Apple's Xcode 27 and Xcode 27.1 release notes both list Swift 6.4.** `#if compiler(>=6.4)` therefore **does not** distinguish their SDKs. Restrict new-symbol compilation to an Xcode 27.1 build environment or an explicit dedicated build target; use `#available` only for runtime branching. `#if canImport(UIKit)` does not exclude an older UIKit module that lacks these symbols. Prefer `#available` for runtime behavior, and add a compiler check only after you confirm the number:
 
 ```swift
 // UNVERIFIED cutoff — replace the version with the compiler that
@@ -326,9 +360,9 @@ The `99.0` figure is a placeholder so the file does not invent a real cutoff.
 1. Replace device checks with size class, safe area, and `effectiveGeometry`.
 2. Replace fold padding with `reservedRegions(kind: .division)` and camera padding with `.occlusion`.
 3. Replace an arrangement view with `UIArrangementViewController`, `UISplitArrangement`, and `UIOverlayArrangement`.
-4. Replace a vertical toolbar preference with `preferredVerticalBarBehavior` and per-item `axisBehavior`.
-5. Replace a hinge reader with `UIHingeInteraction`. Keep using it for interaction. Keep using regions and the arrangement for layout.
-6. Leave `CameraCaptureAccessory` in SwiftUI, or drop it, until a UIKit API is confirmed.
+4. Replace a vertical toolbar preference with `preferredVerticalBarBehavior`, per-item `axisBehavior`, and (where necessary) `UINavigationItem.verticalBarCompressionBehavior`.
+5. Replace a SwiftUI `onHingeChange` hinge reader with UIKit `UIHingeInteraction`. Keep using it for interaction. Keep using regions and the arrangement for layout.
+6. For UIKit camera capture accessories, use `UISceneAccessory.cameraCapture(sceneConfiguration:)` and register it with `UIViewController.registerSceneAccessory(_:)`; capture rotation is a separate API.
 7. Put every new symbol in `#available(iOS 27.1, *)`.
 
 ## Not confirmed
@@ -336,15 +370,15 @@ The `99.0` figure is a placeholder so the file does not invent a real cutoff.
 | Item | Status |
 | --- | --- |
 | UIKit `onHingeChange` | Not found. Use `UIHingeInteraction` |
-| SwiftUI `onHingeChange` | Paths tried returned 404. Unverified here |
-| `layoutRegionForBarOnEdge` | Not on the retrieved `UIViewController` topics |
-| Property that sets `UIVerticalBarCompressionBehavior` | Enum is documented. The storing property was not found |
+| SwiftUI `View.onHingeChange(isEnabled:_:)` | Verified on Apple's `View` symbol page; takes old/new `DeviceHingeContext` |
+| `UIViewController.layoutRegionForBarOnEdge` | Not a documented Swift UIKit method; use `UIView.LayoutRegion.bar(onEdge:extent:)` and `UIView.layoutGuide(for:)` |
+| Property that sets `UIVerticalBarCompressionBehavior` | Verified: `UINavigationItem.verticalBarCompressionBehavior` |
 | Swift `ViewProperties` concrete type for split and overlay | Associated type only. ObjC property classes exist |
 | Swift `ReservedRegion.identifier` | On the ObjC class. Absent from the Swift struct topics retrieved |
 | `UIWindowScene.Geometry.systemFrame` on iOS | Page listed Mac Catalyst |
 | Outer-display UIKit type | Not found |
-| UIKit `CameraCaptureAccessory` | 404 |
-| `#if compiler` version for the 27.1 SDK | Not in the symbol pages |
+| UIKit `CameraCaptureAccessory` | No same-named type; verified `UISceneAccessory.cameraCapture(sceneConfiguration:)` with `registerSceneAccessory(_:)` |
+| `#if compiler` version for the 27.1 SDK | No unique cutoff: Xcode 27 and 27.1 both include Swift 6.4 |
 | `UISheetPresentationController.preferredPlacement` introduction version | Name is listed. Version not retrieved |
 
 ## Official pages
@@ -360,6 +394,13 @@ The `99.0` figure is a placeholder so the file does not invent a real cutoff.
 - [UIOverlayArrangement](https://developer.apple.com/documentation/uikit/uioverlayarrangement-swift.struct)
 - [preferredVerticalBarBehavior](https://developer.apple.com/documentation/uikit/uiviewcontroller/preferredverticalbarbehavior)
 - [UIVerticalBarEdge](https://developer.apple.com/documentation/uikit/uiverticalbaredge)
+- [UINavigationItem.verticalBarCompressionBehavior](https://developer.apple.com/documentation/uikit/uinavigationitem/verticalbarcompressionbehavior)
+- [UIView.LayoutRegion](https://developer.apple.com/documentation/uikit/uiview/layoutregion)
+- [UIView.layoutGuide(for:)](https://developer.apple.com/documentation/uikit/uiview/layoutguide(for:))
+- [View.onHingeChange(isEnabled:_:)](https://developer.apple.com/documentation/swiftui/view/onhingechange(isenabled:_:))
+- [UISceneAccessory.cameraCapture(sceneConfiguration:)](https://developer.apple.com/documentation/uikit/uisceneaccessory/cameracapture(sceneconfiguration:))
+- [UIViewController.registerSceneAccessory(_:)](https://developer.apple.com/documentation/uikit/uiviewcontroller/registersceneaccessory(_:))
+- [Xcode 27.1 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_1-release-notes)
 - [UIBarButtonItem.axisBehavior](https://developer.apple.com/documentation/uikit/uibarbuttonitem/axisbehavior-swift.property)
 - [UIVerticalBarCompressionBehavior](https://developer.apple.com/documentation/uikit/uiverticalbarcompressionbehavior)
 - [UIHingeInteraction](https://developer.apple.com/documentation/uikit/uihingeinteraction)
