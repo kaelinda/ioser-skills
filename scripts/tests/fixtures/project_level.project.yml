@@ -1,0 +1,16 @@
+name: App
+configFiles:
+  Debug: Debug.xcconfig
+  "Debug-27.1": ../Config/IOS27_1.xcconfig
+settings:
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
+    "Debug-27.1":
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
+targets:
+  App:
+    settings:
+      configs:
+        "Debug-27.1":
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG

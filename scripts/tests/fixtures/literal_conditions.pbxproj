@@ -1,0 +1,71 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	objects = {
+		111111111111111111111111 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		222222222222222222222222 /* IOS27_1.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = IOS27_1.xcconfig; path = ../Config/IOS27_1.xcconfig; sourceTree = "<group>"; };
+		333333333333333333333333 /* App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAAAA /* Build configuration list for PBXNativeTarget "App" */;
+			name = App;
+			productType = "com.apple.product-type.application";
+		};
+		444444444444444444444444 /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = 999999999999999999999999 /* Build configuration list for PBXProject "App" */;
+			targets = (
+				333333333333333333333333 /* App */,
+			);
+		};
+		555555555555555555555555 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 111111111111111111111111 /* Debug.xcconfig */;
+			buildSettings = {
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		666666666666666666666666 /* Debug-27.1 */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 111111111111111111111111 /* Debug.xcconfig */;
+			buildSettings = {
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+			};
+			name = "Debug-27.1";
+		};
+		777777777777777777777777 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG IOS27_1_SDK";
+			};
+			name = Debug;
+		};
+		888888888888888888888888 /* Debug-27.1 */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 222222222222222222222222 /* IOS27_1.xcconfig */;
+			buildSettings = {
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+			};
+			name = "Debug-27.1";
+		};
+		999999999999999999999999 /* Build configuration list for PBXProject "App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				555555555555555555555555 /* Debug */,
+				666666666666666666666666 /* Debug-27.1 */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AAAAAAAAAAAAAAAAAAAAAAAA /* Build configuration list for PBXNativeTarget "App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				777777777777777777777777 /* Debug */,
+				888888888888888888888888 /* Debug-27.1 */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+	};
+	rootObject = 444444444444444444444444 /* Project object */;
+}
