@@ -1,8 +1,24 @@
 # ioser-skills
 
+<p align="center">
+  <img src="assets/hero.webp" alt="ioser-skills — UIKit Agent Skills, Liquid Glass components, and adaptive dual-screen layout concepts" width="960">
+</p>
+
+<p align="center">
+  <strong>UIKit Agent Skills for Modern iOS SDKs</strong><br>
+  Reusable guidance for Liquid Glass interfaces and adaptive UIKit layouts.
+</p>
+
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a><br>
+  <a href="#skills">Skills</a> · <a href="#install">Install</a> · <a href="#skill-previews">Previews</a> · <a href="#demos">Demos</a> · <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
 Agent skills for UIKit on current iOS SDKs. Each skill is a `SKILL.md` plus a `reference.md`, in the [Agent Skills](https://agentskills.io) layout.
 
 The two skills here are the UIKit counterparts of `swiftui-liquid-glass` and `swiftui-iphone-duo` in [fwc-swiftui-skills](https://github.com/FloWritesCode/fwc-swiftui-skills). They are original write-ups. They are not a port of that repository’s text.
+
+## Skills
 
 | Skill | Use when |
 | --- | --- |
@@ -10,6 +26,30 @@ The two skills here are the UIKit counterparts of `swiftui-liquid-glass` and `sw
 | [uikit-iphone-duo](skills/uikit-iphone-duo/) | Foldable iPhone layout on the iOS 27.1 SDK: size class, scene geometry, reserved regions, arrangements, vertical bars, `UIHingeInteraction` |
 
 APIs are taken from Apple’s documentation. Anything that was not on the pages we could retrieve is marked unverified inside the skill. iOS 27.1 symbols were still marked beta on those pages (retrieved 11 October 2026).
+
+## Skill previews
+
+> The images in this README are AI-generated promotional illustrations, not screenshots of the demo apps or official Apple product images. Device appearances and UI compositions are conceptual; consult the skills and references for API verification and SDK requirements.
+
+### UIKit Liquid Glass
+
+<a href="skills/uikit-liquid-glass/">
+  <img src="assets/uikit-liquid-glass.webp" alt="uikit-liquid-glass — conceptual UIKit glass controls, system bars, and accessibility fallbacks" width="800">
+</a>
+
+Glass materials, button configurations, system bars, scroll-edge behavior, and accessibility fallbacks for UIKit.
+
+[Read the skill](skills/uikit-liquid-glass/SKILL.md) · [API reference](skills/uikit-liquid-glass/reference.md)
+
+### UIKit iPhone Duo
+
+<a href="skills/uikit-iphone-duo/">
+  <img src="assets/uikit-iphone-duo.webp" alt="uikit-iphone-duo — conceptual adaptive layouts, scene geometry, and reserved regions on a dual-screen device" width="800">
+</a>
+
+Adaptive layout guidance covering size classes, scene geometry, reserved regions, arrangements, vertical bars, and hinge interaction.
+
+[Read the skill](skills/uikit-iphone-duo/SKILL.md) · [API reference](skills/uikit-iphone-duo/reference.md)
 
 ## Demos
 
@@ -59,6 +99,10 @@ Liquid Glass symbols need an SDK that includes iOS 26. Duo symbols need an SDK t
 ioser-skills/
 ├── README.md
 ├── README.zh-CN.md
+├── assets/
+│   ├── hero.webp
+│   ├── uikit-liquid-glass.webp
+│   └── uikit-iphone-duo.webp
 ├── LICENSE
 ├── ATTRIBUTION.md
 ├── CONTRIBUTING.md
