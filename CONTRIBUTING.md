@@ -7,9 +7,10 @@ Thanks for helping keep these skills accurate. Issues and pull requests are welc
 A skill is a directory under `skills/<name>/` with:
 
 - `SKILL.md` — YAML frontmatter (`name` must match the directory; `description` must say what the skill does and when to use it), then short rules a coding agent can follow. Keep this file focused, under about 300 lines.
-- `reference.md` — API details, minimum iOS version, original samples, availability fallbacks, and an explicit list of anything you could not verify.
+- `reference.md` or `references/` — API details or task guides, minimum iOS version, original samples, availability fallbacks, and explicit verification limits. A task-based skill may use `reference.md` as its index.
+- Optional `scripts/` and `assets/` — portable tooling and templates that belong to the skill. Keep required resources inside its directory so a single-skill installation works.
 
-After you add or edit a skill, copy the same `SKILL.md` and `reference.md` to `.agents/skills/<name>/`. The two trees should match. Update `skills/README.md`, `README.md`, and `README.zh-CN.md` if the set of skills changes.
+After you add or edit a skill, copy its complete directory to `.agents/skills/<name>/`, including nested references, scripts and assets. The two trees must match byte for byte. Do not copy Python caches. The validator discovers skill directories automatically and checks their local Markdown dependencies. Update `skills/README.md`, `README.md`, and `README.zh-CN.md` if the set of skills changes.
 
 ## How to write an API down
 
@@ -38,3 +39,14 @@ Check that:
 - every new symbol has a doc link and an iOS version, or is in the unverified list
 - samples use only symbols you verified, plus availability checks, and do not confuse compiler and SDK versions
 - `.agents/skills/` matches `skills/`
+
+## Migration skills and checks
+
+- Treat a scanner hit as a candidate. Give every candidate a conclusion; a valid use can be retained with evidence and requires no artificial diff.
+- Separate audit-only requests from requests to implement a migration. Keep required call-chain and invalidation updates together, and avoid unrelated cleanup.
+- Review purpose before replacing an API. Include cases that should change, cases that should stay, and cases that need project context, in both Swift and Objective-C where applicable.
+- Record target/configuration, SDK and deployment target. A key found in a source plist or xcconfig is not a resolved build setting, and a missing declaration is not proof of absence.
+- Report scan, semantic review, resolved configuration, build and runtime verification separately. A skipped or unexecuted check is `not-run`, never `pass`.
+- Add behavioral regression tests for scanners or validation changes. Do not assert exact prose or require every candidate to be edited.
+
+Run `python3 -B -m unittest discover -s scripts/tests -t scripts/tests` and `python3 -B scripts/validate_repo.py`. Native app builds and resize tests require macOS/Xcode; record their actual execution status in the report.

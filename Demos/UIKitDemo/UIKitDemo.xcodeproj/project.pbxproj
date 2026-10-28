@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CA8CAA0E9C2ED60F6FA92D63 /* R1StatePreservationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F85829E504E9383475F21E4 /* R1StatePreservationController.swift */; };
 		90929382B38A040C9D513688 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0EA9E0A9FF69B06EEDDA8D4 /* AppDelegate.swift */; };
 		D584DC3C91B37140A8228300 /* D1GeometryController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439376BDA776A977480E6C37 /* D1GeometryController.swift */; };
 		3C5A6EF33FA0E363CE6C4BBA /* D2TraitsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BEF4D7D9940FD9D7108344C /* D2TraitsController.swift */; };
@@ -34,6 +35,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		6F85829E504E9383475F21E4 /* R1StatePreservationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R1StatePreservationController.swift; sourceTree = "<group>"; };
 		A0EA9E0A9FF69B06EEDDA8D4 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		439376BDA776A977480E6C37 /* D1GeometryController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = D1GeometryController.swift; sourceTree = "<group>"; };
 		2BEF4D7D9940FD9D7108344C /* D2TraitsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = D2TraitsController.swift; sourceTree = "<group>"; };
@@ -74,6 +76,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		E40759D78AEE1E5D024CD9DF /* Resizability */ = {
+			isa = PBXGroup;
+			children = (
+				6F85829E504E9383475F21E4 /* R1StatePreservationController.swift */,
+			);
+			path = Resizability;
+			sourceTree = "<group>";
+		};
 		2D383AE57551F79A2F15EE54 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -85,6 +95,7 @@
 		ED9CCE1474479F81A6ED3F26 /* UIKitDemo */ = {
 			isa = PBXGroup;
 			children = (
+				E40759D78AEE1E5D024CD9DF /* Resizability */,
 				F7CE6F8A007A7733578D5C9C /* Duo */,
 				1526B9D04AA721B088B42BD2 /* Glass */,
 				D0D4FEBD6F52413107D9CCBA /* Support */,
@@ -214,6 +225,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CA8CAA0E9C2ED60F6FA92D63 /* R1StatePreservationController.swift in Sources */,
 				90929382B38A040C9D513688 /* AppDelegate.swift in Sources */,
 				D584DC3C91B37140A8228300 /* D1GeometryController.swift in Sources */,
 				3C5A6EF33FA0E363CE6C4BBA /* D2TraitsController.swift in Sources */,

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Static repository checks; native compilation still requires Xcode."""
+from html import unescape
 from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 failures = []
@@ -852,14 +854,214 @@ def xcconfig_flag_issues(ios_xcconfig, debug_xcconfig):
     return issues
 
 
+def _ignored_skill_resource(path):
+    return "__pycache__" in path.parts or path.suffix == ".pyc"
+
+
+def _skill_inventory(directory):
+    """Include empty directories and binary files; never follow symlinks."""
+    entries = {}
+
+    def visit(folder):
+        for path in sorted(folder.iterdir()):
+            relative = path.relative_to(directory)
+            if _ignored_skill_resource(relative):
+                continue
+            if path.is_symlink():
+                entries[relative] = ("symlink", str(path.readlink()).encode())
+            elif path.is_dir():
+                entries[relative] = ("directory", b"")
+                visit(path)
+            else:
+                entries[relative] = ("file", path.read_bytes())
+
+    visit(directory)
+    return entries
+
+
+def _skill_frontmatter_issues(contents, name):
+    """Check required scalar metadata, including folded/literal descriptions.
+
+    This deliberately does not parse arbitrary YAML. Optional metadata is left
+    alone; name and description accept plain, quoted, or block string values.
+    """
+    lines = contents.splitlines()
+    if not lines or lines[0] != "---":
+        return ["Missing YAML frontmatter"]
+    end = next((i for i in range(1, len(lines)) if lines[i] in ("---", "...")), None)
+    if end is None:
+        return ["Unclosed YAML frontmatter"]
+    fields = {}
+    issues = []
+    for index, line in enumerate(lines[1:end], 1):
+        match = re.match(r"^(name|description):\s*(.*)$", line)
+        if not match:
+            continue
+        key, value = match.groups()
+        if key in fields:
+            issues.append(f"Duplicate frontmatter {key}")
+        if re.fullmatch(r"[>|][+-]?(?:\s+#.*)?", value):
+            block = []
+            for continuation in lines[index + 1:end]:
+                if continuation and not continuation[0].isspace():
+                    break
+                block.append(continuation.strip())
+            value = " ".join(block).strip()
+        elif value.startswith(("'", '"')):
+            quote = value[0]
+            quoted = re.fullmatch(r"(['\"])(.*)\1(?:\s+#.*)?", value)
+            value = quoted.group(2) if quoted else ""
+            if quote == "'":
+                value = value.replace("''", "'")
+        else:
+            value = re.sub(r"\s+#.*$", "", value).strip()
+            if (
+                value.startswith(("#", "[", "{"))
+                or value.lower() in ("null", "~", "true", "false")
+                or re.fullmatch(r"[+-]?\d+(?:\.\d+)?", value)
+            ):
+                value = ""
+        fields[key] = value
+    if fields.get("name") != name:
+        issues.append(f"Frontmatter name must match directory {name!r}")
+    if not fields.get("description", "").strip():
+        issues.append("Frontmatter description must be a nonempty string")
+    return issues
+
+
+def _markdown_link_destinations(contents):
+    """Extract common inline/image links, reference definitions, and HTML src/href.
+
+    Fenced code, inline code, and HTML comments are ignored. This is a local
+    dependency check, not a full CommonMark parser or a heading-anchor checker.
+    Inline destinations support escaped characters and one nested parenthesis.
+    """
+    visible = []
+    fence = None
+    for line in contents.splitlines(keepends=True):
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not line[marker.end():].strip():
+                fence = None
+            visible.append("\n" if line.endswith("\n") else "")
+        elif marker:
+            fence = marker[1]
+            visible.append("\n" if line.endswith("\n") else "")
+        else:
+            visible.append(line)
+    text = "".join(visible)
+    text = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), text, flags=re.S)
+    text = re.sub(r"(`+).*?\1", lambda m: "\n" * m[0].count("\n"), text, flags=re.S)
+    destination = r"(?:<(?P<angle>[^>\n]+)>|(?P<bare>(?:\\.|[^\s()\\]|\((?:\\.|[^()\\])*\))+))"
+    patterns = (
+        re.compile(r"(?<!\\)!?\[[^\]\n]*\]\(\s*" + destination + r"(?:\s+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^()\n]*\)))?\s*\)"),
+        re.compile(r"^ {0,3}\[[^\]\n]+\]:[ \t]*" + destination, re.M),
+    )
+    for pattern in patterns:
+        for match in pattern.finditer(text):
+            yield text.count("\n", 0, match.start()) + 1, match["angle"] or match["bare"]
+    for tag in re.finditer(r"<[^>]+>", text):
+        for attr in re.finditer(r"\b(?:href|src)\s*=\s*(['\"])(.*?)\1", tag[0], re.I):
+            yield text.count("\n", 0, tag.start()) + 1, attr[2]
+
+
+def _skill_link_issues(package, relative, contents):
+    issues = []
+    package_root = package.resolve()
+    for line, destination in _markdown_link_destinations(contents):
+        destination = unescape(re.sub(r"\\(.)", r"\1", destination))
+        label = f"{relative.as_posix()}:{line}"
+        try:
+            url = urlsplit(destination)
+        except ValueError:
+            issues.append(f"{label}: Invalid link destination {destination!r}")
+            continue
+        if url.scheme.lower() != "file" and (url.scheme or url.netloc):
+            continue
+        path = unquote(url.path)
+        if not path and not url.scheme:  # Same-document anchors and queries.
+            continue
+        try:
+            target = (package / relative.parent / path).resolve()
+            target_relative = target.relative_to(package_root)
+            inside = url.scheme.lower() != "file" and not Path(path).is_absolute()
+        except (ValueError, OSError, RuntimeError):
+            inside = False
+        if not inside:
+            issues.append(f"{label}: Local dependency escapes skill package: {destination}")
+        elif _ignored_skill_resource(target_relative) or not target.exists():
+            issues.append(f"{label}: Missing local dependency: {destination}")
+    return issues
+
+
+def skill_package_issues(repo_root):
+    """Validate every skills/<name> package and its complete installable mirror.
+
+    Both trees must contain the same files (byte for byte) and directories.
+    Python runtime caches are excluded. Local Markdown dependencies must resolve
+    inside the individual package so copying only that package remains usable.
+    No remote URL is fetched and fragment identifiers are not heading-checked.
+    """
+    repo_root = Path(repo_root)
+    source_root = repo_root / "skills"
+    mirror_root = repo_root / ".agents/skills"
+    issues = []
+    if not source_root.is_dir():
+        return ["Missing skills/ directory"]
+    packages = {
+        path.name: path for path in sorted(source_root.iterdir())
+        if path.is_dir() and not _ignored_skill_resource(path.relative_to(source_root))
+    }
+    if not packages:
+        issues.append("No skill packages found under skills/")
+    if mirror_root.is_dir():
+        for path in sorted(mirror_root.iterdir()):
+            if not _ignored_skill_resource(path.relative_to(mirror_root)) and path.name not in packages:
+                issues.append(f"Extra mirror entry: .agents/skills/{path.name}")
+    for name, package in packages.items():
+        prefix = f"skills/{name}"
+        mirror = mirror_root / name
+        if package.is_symlink():
+            issues.append(f"{prefix}: Skill packages must not be symlinks")
+            continue
+        entries = _skill_inventory(package)
+        skill = entries.get(Path("SKILL.md"))
+        if not skill or skill[0] != "file":
+            issues.append(f"Missing {prefix}/SKILL.md")
+        else:
+            try:
+                issues.extend(f"{prefix}/SKILL.md: {issue}" for issue in _skill_frontmatter_issues(skill[1].decode("utf-8"), name))
+            except UnicodeDecodeError:
+                issues.append(f"{prefix}/SKILL.md: Expected UTF-8 text")
+        has_reference = entries.get(Path("reference.md"), (None,))[0] == "file"
+        has_references = any(len(path.parts) > 1 and path.parts[0] == "references" and kind == "file" for path, (kind, _) in entries.items())
+        if not (has_reference or has_references):
+            issues.append(f"{prefix}: Missing reference.md or nonempty references/ directory")
+        for relative, (kind, data) in entries.items():
+            if kind == "symlink":
+                issues.append(f"{prefix}/{relative}: Skill resources must not be symlinks")
+            elif kind == "file" and relative.suffix.lower() in (".md", ".markdown"):
+                try:
+                    issues.extend(f"{prefix}/{issue}" for issue in _skill_link_issues(package, relative, data.decode("utf-8")))
+                except UnicodeDecodeError:
+                    issues.append(f"{prefix}/{relative}: Expected UTF-8 Markdown")
+        if mirror.is_symlink() or not mirror.is_dir():
+            issues.append(f"Missing real mirror directory: .agents/skills/{name}")
+            continue
+        mirrored = _skill_inventory(mirror)
+        for relative in sorted(entries.keys() | mirrored.keys()):
+            label = f".agents/skills/{name}/{relative}"
+            if relative not in mirrored:
+                issues.append(f"Missing mirror entry: {label}")
+            elif relative not in entries:
+                issues.append(f"Extra mirror entry: {label}")
+            elif entries[relative] != mirrored[relative]:
+                issues.append(f"Mirror differs: {label}")
+    return issues
+
+
 def main():
-    for skill in ("uikit-liquid-glass", "uikit-iphone-duo"):
-        for filename in ("SKILL.md", "reference.md"):
-            path = f"skills/{skill}/{filename}"
-            check(load(path) == load(f".agents/{path}"), f"Mirror differs: {path}")
-        md = load(f"skills/{skill}/SKILL.md")
-        check(md.startswith("---\n") and f"name: {skill}\n" in md and "description: >-" in md,
-              f"Invalid frontmatter: {skill}")
+    failures.extend(skill_package_issues(ROOT))
 
     sources = sorted((ROOT / "Demos").rglob("*.swift"))
     check(bool(sources), "No Swift demo sources found")
@@ -924,7 +1126,7 @@ def main():
         for failure in failures:
             print("  -", failure)
         sys.exit(1)
-    print(f"PASS: skills mirror, guards, API checks and {len(sources)} Swift sources.")
+    print(f"PASS: skill packages, mirrors, local dependencies, guards, API checks and {len(sources)} Swift sources.")
 
 
 if __name__ == "__main__":

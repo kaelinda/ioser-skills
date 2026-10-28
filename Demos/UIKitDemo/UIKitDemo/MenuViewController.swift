@@ -7,6 +7,9 @@ final class MenuViewController: UITableViewController {
     }
 
     private let sections: [(String, [Item])] = [
+        ("App Resizability", [
+            Item(title: "R1 Keep your place", make: { R1StatePreservationController() })
+        ]),
         ("Liquid Glass", [
             Item(title: "G1 Basic glass", make: { G1BasicGlassController() }),
             Item(title: "G2 Interactive glass", make: { G2InteractiveGlassController() }),

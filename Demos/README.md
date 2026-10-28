@@ -4,8 +4,8 @@ Two apps, one page per row in the demo map. Code is original. Deployment target 
 
 | App | Pages |
 | --- | --- |
-| [UIKitDemo](UIKitDemo) | G1–G9 Liquid Glass, D1–D8 iPhone Duo |
-| [SwiftUIDemo](SwiftUIDemo) | S-G1–S-G5, S-D1–S-D5 |
+| [UIKitDemo](UIKitDemo) | R1 App Resizability, G1–G9 Liquid Glass, D1–D8 iPhone Duo |
+| [SwiftUIDemo](SwiftUIDemo) | S-R1 App Resizability, S-G1–S-G5, S-D1–S-D5 |
 
 Open `UIKitDemo/UIKitDemo.xcodeproj` or `SwiftUIDemo/SwiftUIDemo.xcodeproj`. Each folder also has a `project.yml` if you regenerate with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
@@ -13,6 +13,23 @@ Open `UIKitDemo/UIKitDemo.xcodeproj` or `SwiftUIDemo/SwiftUIDemo.xcodeproj`. Eac
 cd Demos/UIKitDemo && xcodegen generate
 cd Demos/SwiftUIDemo && xcodegen generate
 ```
+
+## Stateful resizing example (iOS 18+)
+
+Open **App Resizability → R1 Keep your place** in UIKit or **S-R1 Keep your place** in SwiftUI. Each page has 60 items, a selected item, a separate editable draft for each item, and a visible list-position indicator. Use **Jump to item 30**, select an item and edit its draft, then alternate **Full width** and **Narrow**. The controls resize a real container within the page. They do not emulate a physical fold, reserved regions, a different size class, or system-bar placement.
+
+The page uses the space its container offers. The narrow preview is limited to 300 points and 72% of the available width; full width uses all of that available width. At 600 points the list and editor sit side by side; below that they stack. These are this example's content breakpoints, not iPhone or iPad detection rules. A narrow phone can show both preview widths in the stacked layout. Use a wider window, iPad, or landscape configuration with at least 600 points of content width to exercise the axis change. The surrounding page can scroll when the keyboard or larger text reduces the available height.
+
+| Page | How it keeps state across resizing |
+| --- | --- |
+| [UIKit R1](UIKitDemo/UIKitDemo/Resizability/R1StatePreservationController.swift) | A single controller owns selection, drafts, and a scroll anchor. It keeps the same `UITableView` and text field, changes `UIStackView` axis/constraints, and restores the top item plus the fractional offset within its row after the table's size or Dynamic Type row height changes. The final offset is clamped to the valid scroll range. |
+| [SwiftUI S-R1](SwiftUIDemo/SwiftUIDemo/Resizability/SR1StatePreservation.swift) | Page-level `@State` owns selection, drafts, and the top item ID. `AnyLayout` changes the layout while preserving child identity; `scrollPosition(id:anchor:)` and stable row IDs keep the visible item anchored. There are no separate wide/narrow branches that recreate the editor or scroll view. |
+
+State in this example lasts while its page remains alive. It does not demonstrate persistence after leaving the page, process termination, or scene reconstruction. The new pages use APIs available to the iOS 18 deployment target and are included in the ordinary `Debug` build; they do not need `IOS27_1_SDK`. Both checked-in Xcode projects include the new sources. The existing recursive `sources` entries in `project.yml` also pick them up after XcodeGen regeneration.
+
+Implementation references, checked 28 October 2026: [Apple: Compose custom layouts with SwiftUI](https://developer.apple.com/videos/play/wwdc2022/10056/) explains preserving identity with `AnyLayout`; [Apple: scrollPosition(id:anchor:)](https://developer.apple.com/documentation/swiftui/view/scrollposition(id:anchor:)) describes maintaining a view's identity through scrolling and size changes; [Apple: UIStackView](https://developer.apple.com/documentation/uikit/uistackview) documents adjusting arranged views with Auto Layout; [Apple: Designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo) explains preserving state and functionality between displays. The example code is independently written; it is not copied from those sources or the third-party skill snapshot.
+
+See [TEST_PLAN.md](TEST_PLAN.md#state-continuity-r1-and-s-r1-ios-18-or-later) for repeatable acceptance steps. CI build and launch checks do not certify this interactive behavior. This example still needs its manual checks on a Mac with the appropriate Xcode and simulator; no native build or interactive test was run in the Linux authoring environment.
 
 ## Versions
 

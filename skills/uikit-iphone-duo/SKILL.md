@@ -22,6 +22,8 @@ Pages below were checked on 11 October 2026. iOS 27.1 symbols are marked **beta*
 
 Do not pull this skill in for Liquid Glass materials alone. Use `uikit-liquid-glass` for `UIGlassEffect` and glass controls.
 
+For an existing app migration, start with `uikit-app-resizability` to review screen assumptions, safe areas and scene lifecycle. Use this skill for Duo-specific APIs after that review. The sibling skill is optional; this package's API guidance remains self-contained.
+
 ## Core rules
 
 1. **Drive layout from traits and geometry, not from a device name.** Read `traitCollection.horizontalSizeClass` and `verticalSizeClass`. Register with `registerForTraitChanges(_:handler:)` (iOS 17) using `UITraitHorizontalSizeClass` and `UITraitVerticalSizeClass`. Update constraints in the handler or in `updateConstraints` / `viewDidLayoutSubviews`, and keep the handler itself cheap.

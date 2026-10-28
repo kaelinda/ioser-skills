@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>UIKit Agent Skills for Modern iOS SDKs</strong><br>
-  Reusable guidance for Liquid Glass interfaces and adaptive UIKit layouts.
+  Reusable guidance for app migration, Liquid Glass interfaces, and adaptive UIKit layouts.
 </p>
 
 <p align="center">
@@ -14,18 +14,38 @@
   <a href="#skills">Skills</a> · <a href="#install">Install</a> · <a href="#skill-previews">Previews</a> · <a href="#demos">Demos</a> · <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-Agent skills for UIKit on current iOS SDKs. Each skill is a `SKILL.md` plus a `reference.md`, in the [Agent Skills](https://agentskills.io) layout.
+Agent skills for UIKit on current iOS SDKs. Each skill has a `SKILL.md` and reference material in the [Agent Skills](https://agentskills.io) layout. Task guides, scripts, and report templates travel with the skill that uses them.
 
-The two skills here are the UIKit counterparts of `swiftui-liquid-glass` and `swiftui-iphone-duo` in [fwc-swiftui-skills](https://github.com/FloWritesCode/fwc-swiftui-skills). They are original write-ups. They are not a port of that repository’s text.
+The Liquid Glass and Duo skills are the UIKit counterparts of `swiftui-liquid-glass` and `swiftui-iphone-duo` in [fwc-swiftui-skills](https://github.com/FloWritesCode/fwc-swiftui-skills). The resizability skill adds a workflow for existing apps. All three are original write-ups; community influences and official technical sources are recorded in [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## Skills
 
 | Skill | Use when |
 | --- | --- |
+| [uikit-app-resizability](skills/uikit-app-resizability/) | Audit or migrate an existing UIKit app: screen assumptions, orientation, idiom, safe areas, scene lifecycle, and evidence-based verification; Swift and Objective-C |
 | [uikit-liquid-glass](skills/uikit-liquid-glass/) | Liquid Glass on iOS 26+: `UIGlassEffect`, glass button configurations, bars, scroll-edge effects, accessibility fallbacks |
 | [uikit-iphone-duo](skills/uikit-iphone-duo/) | Foldable iPhone layout on the iOS 27.1 SDK: size class, scene geometry, reserved regions, arrangements, vertical bars, `UIHingeInteraction` |
 
 APIs are taken from Apple’s documentation. Anything that was not on the pages we could retrieve is marked unverified inside the skill. iOS 27.1 symbols were still marked beta on those pages (retrieved 11 October 2026).
+
+### Choose a workflow
+
+- **Existing app, broken resizing, or migration review:** start with `uikit-app-resizability`. Specify audit-only or implementation scope. Every candidate receives a conclusion: change, retain with a reason, or record a blocker.
+- **Duo-specific APIs:** use `uikit-iphone-duo` after checking the app's basic sizing and scene assumptions.
+- **Glass materials and controls:** use `uikit-liquid-glass`.
+
+### Audit an existing project
+
+The resizability skill includes a Python 3 standard-library scanner that reads Swift, Objective-C, plist and build-setting files. It does not modify the app or automatically decide that a match is a defect.
+
+```bash
+python3 skills/uikit-app-resizability/scripts/audit.py /path/to/MyApp
+python3 skills/uikit-app-resizability/scripts/audit.py /path/to/MyApp --format json --output /tmp/myapp-resizability.json
+```
+
+Use a new output filename; the scanner refuses to overwrite existing files. `--exclude 'Vendor/**'` can narrow the scope. File inventory, excluded paths, configuration declarations, candidate locations, and validation states are included. SDK configuration is not resolved by text scanning, and a successful scan is not a compatibility pass. Follow the [skill workflow](skills/uikit-app-resizability/SKILL.md), [task references](skills/uikit-app-resizability/reference.md), and [audit report template](skills/uikit-app-resizability/assets/audit-report-template.md) to review intent and record actual build/runtime evidence.
+
+Apple also provides its own App Resizability skill via `xcrun agent skills export`; use the export matching your installed Xcode when available. This repository provides an original UIKit workflow and supporting tooling, not an archive of Apple's exported text. See [Apple's preparation guide](https://developer.apple.com/iphone-duo/prepare/) and the [source record](ATTRIBUTION.md#app-resizability-workflow).
 
 ## Skill previews
 
@@ -62,6 +82,7 @@ Install the pack, or one skill, with the [skills CLI](https://github.com/vercel-
 ```bash
 npx skills add kaelinda/ioser-skills
 
+npx skills add kaelinda/ioser-skills --skill uikit-app-resizability
 npx skills add kaelinda/ioser-skills --skill uikit-liquid-glass
 npx skills add kaelinda/ioser-skills --skill uikit-iphone-duo
 ```
@@ -85,34 +106,33 @@ Copy the skill folder you need:
 
 ```bash
 cp -R ioser-skills/skills/uikit-liquid-glass ~/.claude/skills/
+cp -R ioser-skills/skills/uikit-app-resizability ~/.codex/skills/
 cp -R ioser-skills/skills/uikit-iphone-duo ~/.codex/skills/
 cp -R ioser-skills/skills/uikit-liquid-glass ~/.cursor/skills/
 ```
 
-The same folders are also checked in under `.agents/skills/` so a harness that discovers skills from that path can read them in place.
+Copy the complete skill directory, including `references/`, `scripts/`, and `assets/` where present. The same complete folders are checked in under `.agents/skills/` so a harness that discovers skills from that path can read them in place. Repository validation checks recursive byte equality and local reference completeness.
 
 Liquid Glass symbols need an SDK that includes iOS 26. Duo symbols need an SDK that includes iOS 27.1. Both UIKit and SwiftUI demo apps are included in [Demos](Demos/README.md).
 
 ## Layout
 
-```
-ioser-skills/
-├── README.md
-├── README.zh-CN.md
-├── assets/
-│   ├── hero.webp
-│   ├── uikit-liquid-glass.webp
-│   └── uikit-iphone-duo.webp
-├── LICENSE
-├── ATTRIBUTION.md
-├── CONTRIBUTING.md
-├── skills/
-│   ├── README.md
-│   └── <skill-name>/
-│       ├── SKILL.md
-│       └── reference.md
-└── .agents/skills/
-    └── <skill-name>/    # same SKILL.md and reference.md
+| Path | Purpose |
+| --- | --- |
+| `skills/<name>/SKILL.md` | Skill entry point and workflow |
+| `skills/<name>/reference.md` | Technical reference or task index |
+| `skills/uikit-app-resizability/references/` | Five migration tasks and original classification examples |
+| `skills/uikit-app-resizability/scripts/audit.py` | Portable, read-only candidate scanner |
+| `skills/uikit-app-resizability/assets/` | Audit report template |
+| `.agents/skills/<name>/` | Complete installation mirror |
+| `scripts/tests/` | Validator and scanner regression tests, including Swift/Objective-C fixtures |
+| `Demos/` | UIKit and SwiftUI examples and validation plan |
+
+Run the portable checks from the repository root:
+
+```bash
+python3 -B -m unittest discover -s scripts/tests -t scripts/tests
+python3 -B scripts/validate_repo.py
 ```
 
 `SKILL.md` starts with YAML frontmatter (`name`, `description`). The description says what the skill does and when to apply it. Long API notes stay in `reference.md`.
