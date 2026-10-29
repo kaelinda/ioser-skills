@@ -3,6 +3,9 @@ import SwiftUI
 struct DemoMenu: View {
     var body: some View {
         List {
+            Section("App Resizability") {
+                link("S-R1 Keep your place", SR1StatePreservation())
+            }
             Section("Liquid Glass") {
                 link("S-G1 Custom glass", SG1CustomGlass())
                 link("S-G2 Buttons", SG2Buttons())

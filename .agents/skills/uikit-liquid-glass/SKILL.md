@@ -23,6 +23,8 @@ Symbol pages below were checked against Apple’s documentation on 11 October 20
 
 Skip this skill for fold, hinge, and vertical-bar layout. That work belongs to `uikit-iphone-duo`.
 
+If an existing app also fails when its window resizes, use `uikit-app-resizability` for the migration audit. Keep those layout changes distinct from material changes.
+
 ## Core rules
 
 1. **Let system controls take the material first.** Navigation bars, tab bars, toolbars, sheets, popovers, and standard controls pick up Liquid Glass when the app is built with the current SDK and run on the current OS. Custom backgrounds on those elements can cover the material and the scroll-edge effect. Reset a bar with `configureWithDefaultBackground()` instead of painting a replacement fill.

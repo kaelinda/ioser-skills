@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>面向现代 iOS SDK 的 UIKit Agent Skills</strong><br>
-  可复用的开发指南，让 Liquid Glass 界面与 UIKit 自适应布局更有章可循。
+  可复用的迁移与开发指南，覆盖旧项目适配、Liquid Glass 与 UIKit 自适应布局。
 </p>
 
 <p align="center">
@@ -14,18 +14,38 @@
   <a href="#技能">技能</a> · <a href="#安装">安装</a> · <a href="#技能预览">预览</a> · <a href="#演示">演示</a> · <a href="CONTRIBUTING.md">参与贡献</a>
 </p>
 
-面向当前 iOS SDK 的 UIKit Agent Skills。每个技能包含 `SKILL.md` 和 `reference.md`，目录遵循 [Agent Skills](https://agentskills.io) 约定。
+面向当前 iOS SDK 的 UIKit Agent Skills。每个技能包含 `SKILL.md` 和参考资料，目录遵循 [Agent Skills](https://agentskills.io) 约定。任务指引、脚本和报告模板随所属技能完整打包。
 
-这里的两个技能对应 [fwc-swiftui-skills](https://github.com/FloWritesCode/fwc-swiftui-skills) 里的 `swiftui-liquid-glass` 与 `swiftui-iphone-duo`，但是用 UIKit 重写的。正文和示例都是新写的，不是那份仓库的译文。
+Liquid Glass 和 Duo 两个技能对应 [fwc-swiftui-skills](https://github.com/FloWritesCode/fwc-swiftui-skills) 里的 SwiftUI 技能，内容以 UIKit 自行编写。新增的 Resizability 技能面向已有 App 的审计与迁移。三个技能的正文和示例均为原创，社区方法参考与官方技术依据见 [ATTRIBUTION.md](ATTRIBUTION.md)。
 
 ## 技能
 
 | 技能 | 何时使用 |
 | --- | --- |
+| [uikit-app-resizability](skills/uikit-app-resizability/) | 审计或迁移旧 UIKit 工程：屏幕假设、方向、设备类型、安全区、Scene 生命周期和验证记录；覆盖 Swift 与 Objective-C |
 | [uikit-liquid-glass](skills/uikit-liquid-glass/) | iOS 26+ 的 Liquid Glass：`UIGlassEffect`、玻璃按钮配置、系统栏、滚动边缘效果、无障碍回退 |
 | [uikit-iphone-duo](skills/uikit-iphone-duo/) | iOS 27.1 SDK 上的可折叠 iPhone：尺寸类别、scene 几何、预留区域、排列、竖向栏、`UIHingeInteraction` |
 
 API 以 Apple 官方文档为准。检索时文档里没有的符号，技能里会标成未核实。截至 2026-10-11，iOS 27.1 的相关符号在文档中仍标为 beta。
+
+### 如何选择
+
+- **旧项目、缩放布局异常、迁移审查：**先用 `uikit-app-resizability`，说明只审计还是执行修改。每个候选项都要有结论：修复、说明原因后保留，或记录待处理事项。
+- **Duo 专项 API：**检查基础尺寸和 Scene 假设后，使用 `uikit-iphone-duo`。
+- **玻璃材质和控件：**使用 `uikit-liquid-glass`。
+
+### 审计已有工程
+
+Resizability 技能内置仅依赖 Python 3 标准库的只读扫描器，可读取 Swift、Objective-C、plist 和构建设置文件。它输出候选位置，不修改 App，也不把每个命中直接认定为缺陷。
+
+```bash
+python3 skills/uikit-app-resizability/scripts/audit.py /path/to/MyApp
+python3 skills/uikit-app-resizability/scripts/audit.py /path/to/MyApp --format json --output /tmp/myapp-resizability.json
+```
+
+输出路径必须是新文件，扫描器不会覆盖已有文件。可用 `--exclude 'Vendor/**'` 缩小范围。报告包括文件清单、排除项、配置声明、候选位置和验证状态。文本扫描不能解析最终构建配置，扫描成功也不代表适配通过；请结合[技能流程](skills/uikit-app-resizability/SKILL.md)、[任务参考](skills/uikit-app-resizability/reference.md)与[审计报告模板](skills/uikit-app-resizability/assets/audit-report-template.md)，完成语义判断并填写真实构建和运行证据。
+
+Apple 也提供官方 App Resizability 技能，可通过 `xcrun agent skills export` 导出与本机 Xcode 匹配的版本。本项目提供自行编写的 UIKit 流程和工具，不收录 Apple 导出的原文。参见 [Apple 准备指南](https://developer.apple.com/iphone-duo/prepare/)与[本次来源记录](ATTRIBUTION.md#app-resizability-workflow)。
 
 ## 技能预览
 
@@ -62,6 +82,7 @@ API 以 Apple 官方文档为准。检索时文档里没有的符号，技能里
 ```bash
 npx skills add kaelinda/ioser-skills
 
+npx skills add kaelinda/ioser-skills --skill uikit-app-resizability
 npx skills add kaelinda/ioser-skills --skill uikit-liquid-glass
 npx skills add kaelinda/ioser-skills --skill uikit-iphone-duo
 ```
@@ -85,34 +106,33 @@ git clone https://github.com/kaelinda/ioser-skills.git
 
 ```bash
 cp -R ioser-skills/skills/uikit-liquid-glass ~/.claude/skills/
+cp -R ioser-skills/skills/uikit-app-resizability ~/.codex/skills/
 cp -R ioser-skills/skills/uikit-iphone-duo ~/.codex/skills/
 cp -R ioser-skills/skills/uikit-liquid-glass ~/.cursor/skills/
 ```
 
-仓库里的 `.agents/skills/` 与 `skills/` 内容相同，方便直接从该路径发现技能。
+请复制完整技能目录，包括其中的 `references/`、`scripts/` 和 `assets/`。仓库里的 `.agents/skills/` 是 `skills/` 的完整镜像，方便直接发现技能；仓库校验器会递归检查文件内容一致性和本地引用完整性。
 
 Liquid Glass 需要带 iOS 26 的 SDK。Duo 相关符号需要带 iOS 27.1 的 SDK。本仓库包含 UIKit 和 SwiftUI 示例 App，参见 [Demos/README.md](Demos/README.md)。
 
 ## 目录
 
-```
-ioser-skills/
-├── README.md
-├── README.zh-CN.md
-├── assets/
-│   ├── hero.webp
-│   ├── uikit-liquid-glass.webp
-│   └── uikit-iphone-duo.webp
-├── LICENSE
-├── ATTRIBUTION.md
-├── CONTRIBUTING.md
-├── skills/
-│   ├── README.md
-│   └── <skill-name>/
-│       ├── SKILL.md
-│       └── reference.md
-└── .agents/skills/
-    └── <skill-name>/    # 与 skills/ 中同名目录内容相同
+| 路径 | 用途 |
+| --- | --- |
+| `skills/<name>/SKILL.md` | 技能入口与执行流程 |
+| `skills/<name>/reference.md` | 技术参考或任务索引 |
+| `skills/uikit-app-resizability/references/` | 五类迁移任务与原创分类示例 |
+| `skills/uikit-app-resizability/scripts/audit.py` | 可独立运行的只读候选扫描器 |
+| `skills/uikit-app-resizability/assets/` | 审计报告模板 |
+| `.agents/skills/<name>/` | 完整安装镜像 |
+| `scripts/tests/` | 校验器、扫描器回归测试及 Swift/Objective-C 样例 |
+| `Demos/` | UIKit、SwiftUI 示例与验证计划 |
+
+在仓库根目录执行可移植检查：
+
+```bash
+python3 -B -m unittest discover -s scripts/tests -t scripts/tests
+python3 -B scripts/validate_repo.py
 ```
 
 `SKILL.md` 开头是 YAML frontmatter（`name` 与 `description`）。`description` 写清技能做什么、什么时候该用。较长的 API 说明放在 `reference.md`。

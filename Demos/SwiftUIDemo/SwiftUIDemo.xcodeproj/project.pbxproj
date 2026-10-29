@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DE44886BA2559BB92E561EAF /* SR1StatePreservation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79A074F280E26D3380B60445 /* SR1StatePreservation.swift */; };
 		343D569FED1B57A5C316CEDD /* SD1Geometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A50028E39D33033A9F9353 /* SD1Geometry.swift */; };
 		AE4CEEE754B72C31BDEFF183 /* SD2ReservedRegions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0E561CB867341905D21F18 /* SD2ReservedRegions.swift */; };
 		33A44308E5323EAACB2F2A74 /* SD3Arrangement.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C487E6AB58A35335B01C1D /* SD3Arrangement.swift */; };
@@ -23,6 +24,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		79A074F280E26D3380B60445 /* SR1StatePreservation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SR1StatePreservation.swift; sourceTree = "<group>"; };
 		39A50028E39D33033A9F9353 /* SD1Geometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SD1Geometry.swift; sourceTree = "<group>"; };
 		CF0E561CB867341905D21F18 /* SD2ReservedRegions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SD2ReservedRegions.swift; sourceTree = "<group>"; };
 		C9C487E6AB58A35335B01C1D /* SD3Arrangement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SD3Arrangement.swift; sourceTree = "<group>"; };
@@ -52,6 +54,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		B04F3C1F4F712D2A3488177A /* Resizability */ = {
+			isa = PBXGroup;
+			children = (
+				79A074F280E26D3380B60445 /* SR1StatePreservation.swift */,
+			);
+			path = Resizability;
+			sourceTree = "<group>";
+		};
 		1D22C6F3237B7E5A04C28D12 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -63,6 +73,7 @@
 		60EEC1DEE7B3E722E0DABB64 /* SwiftUIDemo */ = {
 			isa = PBXGroup;
 			children = (
+				B04F3C1F4F712D2A3488177A /* Resizability */,
 				842E7CD25AABE743A05A9A38 /* Duo */,
 				FB5D4495B124DB24E6BE59EB /* Glass */,
 				96909E94DA5F835164DEB79B /* Support */,
@@ -181,6 +192,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DE44886BA2559BB92E561EAF /* SR1StatePreservation.swift in Sources */,
 				343D569FED1B57A5C316CEDD /* SD1Geometry.swift in Sources */,
 				AE4CEEE754B72C31BDEFF183 /* SD2ReservedRegions.swift in Sources */,
 				33A44308E5323EAACB2F2A74 /* SD3Arrangement.swift in Sources */,

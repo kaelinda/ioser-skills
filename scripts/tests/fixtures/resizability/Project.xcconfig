@@ -1,0 +1,5 @@
+IPHONEOS_DEPLOYMENT_TARGET = 15.0
+INFOPLIST_KEY_UIRequiresFullScreen = NO
+INFOPLIST_KEY_UIRequiresFullScreenIgnoredStartingWithVersion[sdk=iphoneos*] = 27
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft
+// UIRequiresFullScreen = YES is a comment, not a declaration.
