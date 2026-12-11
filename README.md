@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <strong>UIKit Agent Skills for Modern iOS SDKs</strong><br>
-  Reusable guidance for app migration, Liquid Glass interfaces, and adaptive UIKit layouts.
+  <strong>iOS Agent Skills for Modern SDKs (UIKit &amp; SwiftUI)</strong><br>
+  Reusable guidance for app migration, Liquid Glass interfaces, and adaptive iPhone Duo layouts.
 </p>
 
 <p align="center">
@@ -24,14 +24,16 @@ The Liquid Glass and Duo skills are the UIKit counterparts of `swiftui-liquid-gl
 | --- | --- |
 | [uikit-app-resizability](skills/uikit-app-resizability/) | Audit or migrate an existing UIKit app: screen assumptions, orientation, idiom, safe areas, scene lifecycle, and evidence-based verification; Swift and Objective-C |
 | [uikit-liquid-glass](skills/uikit-liquid-glass/) | Liquid Glass on iOS 26+: `UIGlassEffect`, glass button configurations, bars, scroll-edge effects, accessibility fallbacks |
-| [uikit-iphone-duo](skills/uikit-iphone-duo/) | Foldable iPhone layout on the iOS 27.1 SDK: size class, scene geometry, reserved regions, arrangements, vertical bars, `UIHingeInteraction` |
+| [uikit-iphone-duo](skills/uikit-iphone-duo/) | Foldable iPhone UIKit layout on the iOS 27.1 SDK: size class, scene geometry, reserved regions, arrangements, vertical bars, `UIHingeInteraction`, phased rollout, and Device Hub acceptance |
+| [swiftui-iphone-duo](skills/swiftui-iphone-duo/) | Foldable iPhone SwiftUI layout on the iOS 27.1 SDK: container geometry, `NavigationSplitView`, vertical toolbars, `ArrangementView`, reserved regions, `onHingeChange`, state continuity, and Device Hub acceptance |
 
 APIs are taken from Apple’s documentation. Anything that was not on the pages we could retrieve is marked unverified inside the skill. iOS 27.1 symbols were still marked beta on those pages (retrieved 11 October 2026).
 
 ### Choose a workflow
 
-- **Existing app, broken resizing, or migration review:** start with `uikit-app-resizability`. Specify audit-only or implementation scope. Every candidate receives a conclusion: change, retain with a reason, or record a blocker.
-- **Duo-specific APIs:** use `uikit-iphone-duo` after checking the app's basic sizing and scene assumptions.
+- **Existing UIKit app, broken resizing, or migration review:** start with `uikit-app-resizability`. Specify audit-only or implementation scope. Every candidate receives a conclusion: change, retain with a reason, or record a blocker.
+- **UIKit Duo-specific APIs, phased rollout, and QA:** use `uikit-iphone-duo` after checking the app's basic sizing and scene assumptions.
+- **SwiftUI Duo adaptation and QA:** use `swiftui-iphone-duo` for SwiftUI apps or SwiftUI-owned views inside mixed UIKit/SwiftUI projects.
 - **Glass materials and controls:** use `uikit-liquid-glass`.
 
 ### Audit an existing project
@@ -85,6 +87,7 @@ npx skills add kaelinda/ioser-skills
 npx skills add kaelinda/ioser-skills --skill uikit-app-resizability
 npx skills add kaelinda/ioser-skills --skill uikit-liquid-glass
 npx skills add kaelinda/ioser-skills --skill uikit-iphone-duo
+npx skills add kaelinda/ioser-skills --skill swiftui-iphone-duo
 ```
 
 The CLI copies skills into the directories used by Cursor, Claude Code, Codex, and other supported agents.

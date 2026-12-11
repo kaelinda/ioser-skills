@@ -22,7 +22,7 @@ Pages below were checked on 11 October 2026. iOS 27.1 symbols are marked **beta*
 
 Do not pull this skill in for Liquid Glass materials alone. Use `uikit-liquid-glass` for `UIGlassEffect` and glass controls.
 
-For an existing app migration, start with `uikit-app-resizability` to review screen assumptions, safe areas and scene lifecycle. Use this skill for Duo-specific APIs after that review. The sibling skill is optional; this package's API guidance remains self-contained.
+For an existing app migration, start with `uikit-app-resizability` to review screen assumptions, safe areas and scene lifecycle. Use this skill for Duo-specific APIs, phased rollout, and fold/multitasking QA after that review. For mixed apps, use this skill on UIKit-owned controllers and hosting boundaries, and use `swiftui-iphone-duo` for SwiftUI-owned views. The sibling skills are optional; this package's guidance remains self-contained.
 
 ## Core rules
 
@@ -75,6 +75,8 @@ For an existing app migration, start with `uikit-app-resizability` to review scr
 
 ## Additional resources
 
-- API reference: [reference.md](reference.md)
+- API reference & verified signatures: [reference.md](reference.md)
+- Migration workflow, strategy trade-offs, state continuity, and phased rollout: [references/migration-workflow.md](references/migration-workflow.md)
+- Pre-release acceptance matrix (D01–D10) and verification record template: [references/acceptance-matrix.md](references/acceptance-matrix.md)
 - Apple [Prepare your app for iPhone Duo](https://developer.apple.com/iphone-duo/prepare/) and its App Resizability skill (`xcrun agent skills export`); treat this skill as the UIKit-specific supplement.
 - Liquid Glass controls on these screens: `uikit-liquid-glass`

@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <strong>面向现代 iOS SDK 的 UIKit Agent Skills</strong><br>
-  可复用的迁移与开发指南，覆盖旧项目适配、Liquid Glass 与 UIKit 自适应布局。
+  <strong>面向现代 iOS SDK 的 Agent Skills（UIKit &amp; SwiftUI）</strong><br>
+  可复用的迁移与开发指南，覆盖旧项目适配、Liquid Glass 与 iPhone Duo 自适应布局。
 </p>
 
 <p align="center">
@@ -24,14 +24,16 @@ Liquid Glass 和 Duo 两个技能对应 [fwc-swiftui-skills](https://github.com/
 | --- | --- |
 | [uikit-app-resizability](skills/uikit-app-resizability/) | 审计或迁移旧 UIKit 工程：屏幕假设、方向、设备类型、安全区、Scene 生命周期和验证记录；覆盖 Swift 与 Objective-C |
 | [uikit-liquid-glass](skills/uikit-liquid-glass/) | iOS 26+ 的 Liquid Glass：`UIGlassEffect`、玻璃按钮配置、系统栏、滚动边缘效果、无障碍回退 |
-| [uikit-iphone-duo](skills/uikit-iphone-duo/) | iOS 27.1 SDK 上的可折叠 iPhone：尺寸类别、scene 几何、预留区域、排列、竖向栏、`UIHingeInteraction` |
+| [uikit-iphone-duo](skills/uikit-iphone-duo/) | iOS 27.1 SDK 上的可折叠 iPhone（UIKit）：尺寸类别、scene 几何、预留区域、排列、竖向栏、`UIHingeInteraction`、分阶段迁移与 Device Hub 验收 |
+| [swiftui-iphone-duo](skills/swiftui-iphone-duo/) | iOS 27.1 SDK 上的可折叠 iPhone（SwiftUI）：容器几何、`NavigationSplitView`、竖向工具栏、`ArrangementView`、预留区域、`onHingeChange`、状态连续性与 Device Hub 验收 |
 
 API 以 Apple 官方文档为准。检索时文档里没有的符号，技能里会标成未核实。截至 2026-10-11，iOS 27.1 的相关符号在文档中仍标为 beta。
 
 ### 如何选择
 
-- **旧项目、缩放布局异常、迁移审查：**先用 `uikit-app-resizability`，说明只审计还是执行修改。每个候选项都要有结论：修复、说明原因后保留，或记录待处理事项。
-- **Duo 专项 API：**检查基础尺寸和 Scene 假设后，使用 `uikit-iphone-duo`。
+- **旧 UIKit 项目、缩放布局异常、迁移审查：**先用 `uikit-app-resizability`，说明只审计还是执行修改。每个候选项都要有结论：修复、说明原因后保留，或记录待处理事项。
+- **UIKit Duo 专项 API、分阶段迁移与验收：**检查基础尺寸和 Scene 假设后，使用 `uikit-iphone-duo`。
+- **SwiftUI Duo 适配与验收：**纯 SwiftUI 工程或混合工程中的 SwiftUI 视图，使用 `swiftui-iphone-duo`。
 - **玻璃材质和控件：**使用 `uikit-liquid-glass`。
 
 ### 审计已有工程
@@ -85,6 +87,7 @@ npx skills add kaelinda/ioser-skills
 npx skills add kaelinda/ioser-skills --skill uikit-app-resizability
 npx skills add kaelinda/ioser-skills --skill uikit-liquid-glass
 npx skills add kaelinda/ioser-skills --skill uikit-iphone-duo
+npx skills add kaelinda/ioser-skills --skill swiftui-iphone-duo
 ```
 
 CLI 会把技能复制到 Cursor、Claude Code、Codex 以及其他受支持代理使用的目录。

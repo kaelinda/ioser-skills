@@ -67,6 +67,15 @@ class CandidateScanTests(unittest.TestCase):
         findings = scanner.source_findings(source, "ModernSpelling.m")
         self.assertEqual({"SCENE.GLOBAL_WINDOWS", "ORIENTATION.USE"}, {f["rule"] for f in findings})
 
+    def test_orientation_change_notifications_are_candidates(self):
+        source = (
+            "NotificationCenter.default.addObserver(self, selector: #selector(onRotate), "
+            "name: UIDevice.orientationDidChangeNotification, object: nil)\n"
+            "NSNotificationName legacy = UIDeviceOrientationDidChangeNotification;\n"
+        )
+        findings = scanner.source_findings(source, "Observer.swift")
+        self.assertEqual(["ORIENTATION.USE", "ORIENTATION.USE"], [f["rule"] for f in findings])
+
     def test_objcpp_digit_separator_does_not_hide_following_calls(self):
         source = "unsigned n = 1'024;\nunsigned hex = 0xAB'CD;\nchar c = 'a';\nCGFloat scale = [UIScreen mainScreen].scale;\n"
         findings = scanner.source_findings(source, "Renderer.mm")

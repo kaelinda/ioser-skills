@@ -45,7 +45,7 @@ RULES = (
          "A global screen may not describe the view or scene consuming this value.",
          "Classify bounds, displayScale, nativeScale or coordinate-space use; trace cached outputs and their updates."),
     rule("ORIENTATION.USE", "orientation",
-         r"\b(?:statusBarOrientation|interfaceOrientation)\b|\bUIDevice\s*\.\s*current(?:Device)?\s*\.\s*orientation\b|\[\s*UIDevice\s+currentDevice\s*\]\s*(?:\.\s*orientation|\s+orientation\b)",
+         r"\b(?:statusBarOrientation|interfaceOrientation|UIDeviceOrientationDidChangeNotification|orientationDidChangeNotification)\b|\bUIDevice\s*\.\s*current(?:Device)?\s*\.\s*orientation\b|\[\s*UIDevice\s+currentDevice\s*\]\s*(?:\.\s*orientation|\s+orientation\b)",
          "Orientation may be used as a proxy for available space, but can also be intentional.",
          "Review the consumer. Preserve camera, recording, analytics and rotation semantics; migrate space-dependent layout only."),
     rule("IDIOM.USE", "idiom",
